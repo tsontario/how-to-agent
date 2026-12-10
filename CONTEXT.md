@@ -70,6 +70,16 @@ _Avoid_: Incident, outage, production issue
 A Silent Event in which someone files a description of a symptom, without a diagnosis.
 _Avoid_: Bug report, ticket, issue
 
+### Human involvement
+
+**Checkpoint**:
+A human touch that a Design declares in advance, at a named point and with a defined question for the person.
+_Avoid_: Approval gate, human in the loop, sign-off
+
+**Intervention**:
+A human touch during a Run that the Design did not declare.
+_Avoid_: Rescue, manual fix, nudge
+
 ### Lineage
 
 **Parent**:
