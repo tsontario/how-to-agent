@@ -11,7 +11,7 @@ A complete written proposal for how agents are organised to deliver software: th
 _Avoid_: Model, agent model, swarm, generation, attempt, configuration, solution, system
 
 **Run**:
-One execution of a Design against a Spec.
+One execution of a Design against a Scenario.
 _Avoid_: Attempt, trial, experiment
 
 **Spec**:
@@ -21,6 +21,20 @@ _Avoid_: Requirements, PRD, brief, ticket
 **Plan**:
 A Design's own account of how it will build what a Spec describes: the tasks, their order and what happens in parallel.
 _Avoid_: Implementation plan, task list, roadmap
+
+### Scenarios
+
+**Scenario**:
+A Spec together with an ordered script of Events that follow it, the same for every Design.
+_Avoid_: Test, test case, task, benchmark
+
+**Event**:
+Something that happens after a merge within a Scenario and that a Design may need to respond to.
+_Avoid_: Trigger, incident, stimulus
+
+**Corpus**:
+The canonical set of Scenarios, which grows over time.
+_Avoid_: Test suite, benchmark, dataset
 
 ### Lineage
 
