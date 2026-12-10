@@ -11,8 +11,16 @@ A written proposal for how agents are organised to deliver software: their roles
 _Avoid_: Model, agent model, swarm, generation, attempt
 
 **Run**:
-One execution of a Design against a specification.
+One execution of a Design against a Spec.
 _Avoid_: Attempt, trial, experiment
+
+**Spec**:
+The human-owned statement of what to build, identical for every Design that is run against it.
+_Avoid_: Requirements, PRD, brief, ticket
+
+**Plan**:
+A Design's own account of how it will build what a Spec describes: the tasks, their order and what happens in parallel.
+_Avoid_: Implementation plan, task list, roadmap
 
 ### Lineage
 
