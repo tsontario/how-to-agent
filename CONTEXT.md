@@ -52,6 +52,10 @@ _Avoid_: Stack, environment, sandbox, harness
 The checks that belong to a Scenario, are never shown to a Design, and decide whether what was built does what the Spec says.
 _Avoid_: Hidden tests, held-out tests, test suite
 
+**Trace**:
+The record of what happened inside a Design during a Run, used to work out why the Run went as it did and never to score it.
+_Avoid_: Log, transcript, telemetry
+
 ### Kinds of Event
 
 **Requirement change**:
