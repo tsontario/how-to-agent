@@ -7,8 +7,8 @@ Research into ways of organising autonomous coding agents, comparing them by evi
 ### Designs and Runs
 
 **Design**:
-A written proposal for how agents are organised to deliver software: their roles, division of labour, information flow and lifecycle.
-_Avoid_: Model, agent model, swarm, generation, attempt
+A complete written proposal for how agents are organised to deliver software: their roles, division of labour, information flow, lifecycle and policies. Nothing about a Design varies from one Run to the next.
+_Avoid_: Model, agent model, swarm, generation, attempt, configuration, solution, system
 
 **Run**:
 One execution of a Design against a Spec.
