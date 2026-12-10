@@ -48,6 +48,10 @@ _Avoid_: Test suite, benchmark, dataset
 The standard running environment in which every Run takes place and where Silent Events show up.
 _Avoid_: Stack, environment, sandbox, harness
 
+**Acceptance checks**:
+The checks that belong to a Scenario, are never shown to a Design, and decide whether what was built does what the Spec says.
+_Avoid_: Hidden tests, held-out tests, test suite
+
 ### Kinds of Event
 
 **Requirement change**:
