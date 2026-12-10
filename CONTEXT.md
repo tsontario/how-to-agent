@@ -29,8 +29,16 @@ A Spec together with an ordered script of Events that follow it, the same for ev
 _Avoid_: Test, test case, task, benchmark
 
 **Event**:
-Something that happens after a merge within a Scenario and that a Design may need to respond to.
+A scripted occurrence within a Scenario, after the Spec is handed over, that is identical for every Design and that a Design may need to respond to.
 _Avoid_: Trigger, incident, stimulus
+
+**Announced Event**:
+An Event that is handed directly to the Design, as the Spec was.
+_Avoid_: Pushed event, notification
+
+**Silent Event**:
+An Event that changes the state of the world without the Design being told, so only a Design that is watching will see it.
+_Avoid_: Hidden event, background event
 
 **Corpus**:
 The canonical set of Scenarios, which grows over time.
