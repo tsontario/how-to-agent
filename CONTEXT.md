@@ -44,6 +44,32 @@ _Avoid_: Hidden event, background event
 The canonical set of Scenarios, which grows over time.
 _Avoid_: Test suite, benchmark, dataset
 
+**Testbed**:
+The standard running environment in which every Run takes place and where Silent Events show up.
+_Avoid_: Stack, environment, sandbox, harness
+
+### Kinds of Event
+
+**Requirement change**:
+An Announced Event in which a person adds to or changes what is wanted.
+_Avoid_: Change request, feature request, follow-up
+
+**Upstream change**:
+A Silent Event in which something the work depends on moves underneath it, such as another contributor's commit or a new release of a dependency.
+_Avoid_: External change, drift
+
+**Pipeline failure**:
+A Silent Event in which building, integrating or deploying the software stops working.
+_Avoid_: CI failure, broken build
+
+**Runtime regression**:
+A Silent Event in which the running software degrades.
+_Avoid_: Incident, outage, production issue
+
+**User report**:
+A Silent Event in which someone files a description of a symptom, without a diagnosis.
+_Avoid_: Bug report, ticket, issue
+
 ### Lineage
 
 **Parent**:
