@@ -7,12 +7,16 @@ Research into ways of organising autonomous coding agents, comparing them by evi
 ### Designs and Runs
 
 **Design**:
-A complete written proposal for how agents are organised to deliver software: their roles, division of labour, information flow, lifecycle and policies. Nothing about a Design varies from one Run to the next.
+A complete written proposal for how agents are organised to deliver software: their roles, division of labour, information flow, lifecycle and policies. Apart from the Epoch, nothing about a Design varies from one Run to the next.
 _Avoid_: Model, agent model, swarm, generation, attempt, configuration, solution, system
 
 **Run**:
-One execution of a Design against a Scenario.
+One execution of a Design against a Scenario in an Epoch.
 _Avoid_: Attempt, trial, experiment
+
+**Epoch**:
+A fixed set of actual model and harness versions that Designs are run on, within which results can be compared.
+_Avoid_: Model version, generation, era
 
 **Spec**:
 The human-owned statement of what to build, identical for every Design that is run against it.
