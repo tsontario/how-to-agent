@@ -64,6 +64,10 @@ _Avoid_: Test suite, benchmark, dataset
 The standard running environment in which every Run takes place and where Silent Events show up.
 _Avoid_: Stack, environment, sandbox, harness
 
+**Ladder**:
+A series of Scenarios in one domain, each a superset of the one before, used to find the size at which a Design starts to fail.
+_Avoid_: Tiers, levels, difficulty scale
+
 **Acceptance checks**:
 The checks that belong to a Scenario, are never shown to a Design, and decide whether what was built does what the Spec says.
 _Avoid_: Hidden tests, held-out tests, test suite
