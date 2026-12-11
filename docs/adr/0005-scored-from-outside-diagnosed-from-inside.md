@@ -1,6 +1,6 @@
 # Scored from outside, diagnosed from inside
 
-The Testbed treats every Design as a black box behind one fixed boundary. Going in: the Spec, any Announced Events, access to the Testbed's observable surfaces, and a spending limit. Coming out: merges to the repository. A Design's score uses only what the Testbed measures at that boundary, and cost and time are metered by the Testbed, never reported by the Design. This keeps scores comparable across any harness or provider, and means a new Design never requires a change to the Testbed.
+The Testbed treats every Design as a black box behind one fixed boundary. Going in: the Spec, any Announced Events, and access to the Testbed's observable surfaces. Coming out: merges to the repository. A Design's score uses only what the Testbed measures at that boundary, and cost and time are metered by the Testbed, never reported by the Design. Cost is recorded for comparison only: no Run is capped or stopped on cost. This keeps scores comparable across any harness or provider, and means a new Design never requires a change to the Testbed.
 
 A score cannot say why a Run failed, so diagnosis is allowed to look inside. The Trace holds whatever the Design's harness exposes, and it never feeds the score.
 
