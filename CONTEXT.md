@@ -98,8 +98,12 @@ _Avoid_: Rescue, manual fix, nudge
 A Design that another Design is derived from.
 _Avoid_: Predecessor, base, ancestor
 
+**Evidenced failure**:
+A way a Design falls short that recurs across its Runs of a Scenario with the same cause visible in the Trace each time.
+_Avoid_: Bug, weakness, problem, issue
+
 **Variation**:
-A Design with exactly one Parent that differs from it by one change, aimed at one observed failure of that Parent.
+A Design with exactly one Parent that differs from it by one change, aimed at one Evidenced failure of that Parent.
 _Avoid_: Generation, iteration, mutation
 
 **Combination**:
