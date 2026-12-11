@@ -22,6 +22,10 @@ _Avoid_: Model version, generation, era
 The human-owned statement of what to build, identical for every Design that is run against it.
 _Avoid_: Requirements, PRD, brief, ticket
 
+**Requirement**:
+A single numbered statement in a Spec of something that must be true of what is built, with an identifier that never changes.
+_Avoid_: Feature, user story, acceptance criterion
+
 **Plan**:
 A Design's own account of how it will build what a Spec describes: the tasks, their order and what happens in parallel.
 _Avoid_: Implementation plan, task list, roadmap
