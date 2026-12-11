@@ -32,6 +32,14 @@ _Avoid_: Implementation plan, task list, roadmap
 A Spec together with an ordered script of Events that follow it, the same for every Design.
 _Avoid_: Test, test case, task, benchmark
 
+**Step**:
+One part of a Scenario, either the Spec or a single Event, during which a Design is expected to deliver or respond.
+_Avoid_: Phase, stage, round
+
+**Time allowance**:
+The longest a Step may last, the same for every Design.
+_Avoid_: Timeout, deadline, budget
+
 **Event**:
 A scripted occurrence within a Scenario, after the Spec is handed over, that is identical for every Design and that a Design may need to respond to.
 _Avoid_: Trigger, incident, stimulus
