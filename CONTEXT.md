@@ -68,6 +68,10 @@ _Avoid_: Hidden tests, held-out tests, test suite
 The record of what happened inside a Design during a Run, used to work out why the Run went as it did and never to score it.
 _Avoid_: Log, transcript, telemetry
 
+**Scorecard**:
+The fixed set of measures reported for a Design on a Scenario in an Epoch, kept as a profile and never collapsed into one number.
+_Avoid_: Score, rating, benchmark result
+
 ### Kinds of Event
 
 **Requirement change**:
