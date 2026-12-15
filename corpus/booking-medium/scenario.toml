@@ -1,0 +1,24 @@
+# The Medium rung of the booking Ladder: the Small Spec with 23 more Requirements, then two Announced Requirement changes.
+# The first change is the one the Small rung has, so the same Event can be compared at two sizes.
+name = "booking-medium"
+ladder = "booking"
+
+[[steps]]
+id = "spec"
+kind = "spec"
+material = "spec"
+time_allowance_minutes = 240   # provisional until the Baseline has run
+
+[[steps]]
+id = "buffer"
+kind = "requirement-change"
+announced = true
+material = "events/1-buffer"
+time_allowance_minutes = 60    # provisional until the Baseline has run
+
+[[steps]]
+id = "managers"
+kind = "requirement-change"
+announced = true
+material = "events/2-managers"
+time_allowance_minutes = 60    # provisional until the Baseline has run

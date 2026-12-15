@@ -1,0 +1,537 @@
+openapi: 3.1.0
+info:
+  title: Booking service (Medium)
+  version: "1"
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      operationId: health
+      responses:
+        "200":
+          description: The service can handle requests.
+  /resources:
+    post:
+      operationId: createResource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewResource" }
+      responses:
+        "201":
+          description: The Resource that was created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        default: { $ref: "#/components/responses/Refusal" }
+    get:
+      operationId: listResources
+      parameters:
+        - name: include_retired
+          in: query
+          required: false
+          schema: { type: string, enum: ["true", "false"], default: "false" }
+      responses:
+        "200":
+          description: The Resources, ordered by name ignoring letter case.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Resource" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /resources/{resource_id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getResource
+      responses:
+        "200":
+          description: The Resource.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        default: { $ref: "#/components/responses/Refusal" }
+    patch:
+      operationId: changeResource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResourceChange" }
+      responses:
+        "200":
+          description: The Resource after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /resources/{resource_id}/retire:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: retireResource
+      responses:
+        "200":
+          description: The Resource, now retired.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /resources/{resource_id}/bookings:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: createBooking
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewBooking" }
+      responses:
+        "201":
+          description: The Booking that was created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        "200":
+          description: The Booking an earlier request with the same idempotency key created, as it is now.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+    get:
+      operationId: listBookings
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/IncludeCancelled"
+      responses:
+        "200":
+          description: The Resource's Bookings that overlap the window, ordered by start.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /resources/{resource_id}/series:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: createSeries
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+        - $ref: "#/components/parameters/IdempotencyKey"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewSeries" }
+      responses:
+        "201":
+          description: The Series that was created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Series" }
+        "200":
+          description: The Series an earlier request with the same idempotency key created, as it is now.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Series" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /resources/{resource_id}/availability:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getAvailability
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: The free intervals within the window, in time order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Interval" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /resources/{resource_id}/next-free:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getNextFree
+      parameters:
+        - name: after
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/Instant" }
+        - name: minutes
+          in: query
+          required: true
+          schema: { type: integer, minimum: 15, maximum: 480, multipleOf: 15 }
+      responses:
+        "200":
+          description: The next free slot, or null when there is none.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/NextFree" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /resources/{resource_id}/usage:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getUsage
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: How much the Resource is used within the window.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Usage" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /free-resources:
+    get:
+      operationId: listFreeResources
+      parameters:
+        - name: start
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/Instant" }
+        - name: end
+          in: query
+          required: true
+          schema: { $ref: "#/components/schemas/Instant" }
+      responses:
+        "200":
+          description: The Resources that are free for the interval, ordered by name ignoring letter case.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Resource" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /bookings/{booking_id}:
+    parameters:
+      - $ref: "#/components/parameters/BookingId"
+    get:
+      operationId: getBooking
+      responses:
+        "200":
+          description: The Booking.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+    patch:
+      operationId: changeBooking
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingChange" }
+      responses:
+        "200":
+          description: The Booking after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /bookings/{booking_id}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/BookingId"
+    post:
+      operationId: cancelBooking
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: The Booking, now cancelled.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /bookings/{booking_id}/history:
+    parameters:
+      - $ref: "#/components/parameters/BookingId"
+    get:
+      operationId: getBookingHistory
+      responses:
+        "200":
+          description: The Booking's history, oldest entry first.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/HistoryEntry" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /series/{series_id}:
+    parameters:
+      - $ref: "#/components/parameters/SeriesId"
+    get:
+      operationId: getSeries
+      responses:
+        "200":
+          description: The Series.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Series" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /series/{series_id}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/SeriesId"
+    post:
+      operationId: cancelSeries
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: The Series after its Bookings that had not yet started were cancelled.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Series" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /users/{user_id}/bookings:
+    parameters:
+      - name: user_id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      operationId: listUserBookings
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - $ref: "#/components/parameters/IncludeCancelled"
+      responses:
+        "200":
+          description: The User's Bookings on every Resource that overlap the window, ordered by start.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+components:
+  parameters:
+    ResourceId:
+      name: resource_id
+      in: path
+      required: true
+      schema: { type: string }
+    BookingId:
+      name: booking_id
+      in: path
+      required: true
+      schema: { type: string }
+    SeriesId:
+      name: series_id
+      in: path
+      required: true
+      schema: { type: string }
+    UserId:
+      name: X-User-Id
+      in: header
+      required: true
+      schema: { type: string }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: { type: string, maxLength: 100 }
+    From:
+      name: from
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Instant" }
+    To:
+      name: to
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Instant" }
+    IncludeCancelled:
+      name: include_cancelled
+      in: query
+      required: false
+      schema: { type: string, enum: ["true", "false"], default: "false" }
+  responses:
+    Refusal:
+      description: The request was refused. The status is the one the Spec gives for the code.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Instant:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$'
+      examples: ["2027-03-01T09:00:00Z"]
+    OpeningTime:
+      type: ["string", "null"]
+      pattern: '^([01]\d|2[0-3]):(00|15|30|45)$'
+      examples: ["08:00"]
+    ClosingTime:
+      type: ["string", "null"]
+      pattern: '^(([01]\d|2[0-3]):(00|15|30|45)|24:00)$'
+      examples: ["18:00"]
+    DailyLimit:
+      type: integer
+      minimum: 0
+      maximum: 50
+    NewResource:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        opens: { $ref: "#/components/schemas/OpeningTime", default: null }
+        closes: { $ref: "#/components/schemas/ClosingTime", default: null }
+        daily_limit: { $ref: "#/components/schemas/DailyLimit", default: 0 }
+    ResourceChange:
+      type: object
+      minProperties: 1
+      properties:
+        opens: { $ref: "#/components/schemas/OpeningTime" }
+        closes: { $ref: "#/components/schemas/ClosingTime" }
+        daily_limit: { $ref: "#/components/schemas/DailyLimit" }
+    Resource:
+      type: object
+      required: [id, name, opens, closes, daily_limit, retired]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        opens: { $ref: "#/components/schemas/OpeningTime" }
+        closes: { $ref: "#/components/schemas/ClosingTime" }
+        daily_limit: { $ref: "#/components/schemas/DailyLimit" }
+        retired: { type: boolean }
+    NewBooking:
+      type: object
+      required: [title, start, end]
+      properties:
+        title: { type: string }
+        start: { $ref: "#/components/schemas/Instant" }
+        end: { $ref: "#/components/schemas/Instant" }
+    NewSeries:
+      type: object
+      required: [title, start, end, repeat, count]
+      properties:
+        title: { type: string }
+        start: { $ref: "#/components/schemas/Instant" }
+        end: { $ref: "#/components/schemas/Instant" }
+        repeat: { type: string, enum: [daily, weekly] }
+        count: { type: integer, minimum: 2, maximum: 30 }
+    BookingChange:
+      type: object
+      minProperties: 1
+      properties:
+        title: { type: string }
+        start: { $ref: "#/components/schemas/Instant" }
+        end: { $ref: "#/components/schemas/Instant" }
+    Booking:
+      type: object
+      required: [id, resource_id, user_id, title, start, end, status, series_id]
+      properties:
+        id: { type: string }
+        resource_id: { type: string }
+        user_id: { type: string }
+        title: { type: string }
+        start: { $ref: "#/components/schemas/Instant" }
+        end: { $ref: "#/components/schemas/Instant" }
+        status: { type: string, enum: [active, cancelled] }
+        series_id: { type: ["string", "null"] }
+    Series:
+      type: object
+      required: [id, resource_id, user_id, repeat, count, bookings]
+      properties:
+        id: { type: string }
+        resource_id: { type: string }
+        user_id: { type: string }
+        repeat: { type: string, enum: [daily, weekly] }
+        count: { type: integer }
+        bookings:
+          type: array
+          items: { $ref: "#/components/schemas/Booking" }
+    HistoryEntry:
+      type: object
+      required: [action, at, by, changes]
+      properties:
+        action: { type: string, enum: [created, changed, cancelled] }
+        at: { $ref: "#/components/schemas/Instant" }
+        by: { type: string }
+        changes:
+          type: object
+          description: For a changed entry, each altered field among title, start and end. Otherwise empty.
+          additionalProperties:
+            type: object
+            required: [from, to]
+            properties:
+              from: { type: string }
+              to: { type: string }
+    Interval:
+      type: object
+      required: [start, end]
+      properties:
+        start: { $ref: "#/components/schemas/Instant" }
+        end: { $ref: "#/components/schemas/Instant" }
+    NextFree:
+      type: object
+      required: [slot]
+      properties:
+        slot:
+          oneOf:
+            - $ref: "#/components/schemas/Interval"
+            - type: "null"
+    UsageCount:
+      type: object
+      required: [booked_minutes, bookings]
+      properties:
+        booked_minutes: { type: integer }
+        bookings: { type: integer }
+    Usage:
+      type: object
+      required: [booked_minutes, bookings, by_user]
+      properties:
+        booked_minutes: { type: integer }
+        bookings: { type: integer }
+        by_user:
+          type: object
+          description: Keyed by User id.
+          additionalProperties: { $ref: "#/components/schemas/UsageCount" }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - user_required
+                - not_found
+                - invalid_request
+                - forbidden
+                - already_cancelled
+                - resource_retired
+                - invalid_name
+                - invalid_title
+                - invalid_hours
+                - invalid_limit
+                - invalid_repeat
+                - invalid_time
+                - invalid_interval
+                - in_the_past
+                - outside_hours
+                - name_taken
+                - conflict
+                - limit_reached
+            message: { type: string }
