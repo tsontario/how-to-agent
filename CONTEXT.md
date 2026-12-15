@@ -126,6 +126,10 @@ _Avoid_: Predecessor, base, ancestor
 A way a Design falls short that recurs across its Runs of a Scenario with the same cause visible in the Trace each time.
 _Avoid_: Bug, weakness, problem, issue
 
+**Failure report**:
+The account, written after a Design's Runs, of each Evidenced failure, how often it appeared, what it cost on the Scorecard and its cause.
+_Avoid_: Post-mortem, retrospective, findings
+
 **Variation**:
 A Design with exactly one Parent that differs from it by one change, aimed at one Evidenced failure of that Parent.
 _Avoid_: Generation, iteration, mutation
