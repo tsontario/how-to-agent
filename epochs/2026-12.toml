@@ -1,0 +1,42 @@
+# An Epoch fixes which actual model and harness versions the roles in a Design mean.
+# Results are compared only within one Epoch (docs/adr/0005).
+name = "2026-12"
+
+[harness]
+claude_code = "2.1.347"
+
+[models]
+strongest = "claude-fable-5-2"
+
+# List prices in US dollars per million tokens, used only to show cost on the Scorecard.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing, read 2026-12-15.
+[prices.claude-fable-5-2]
+input = 8.00
+output = 40.00
+cache_read = 0.20
+cache_write_5m = 10.00
+cache_write_1h = 16.00
+
+[prices.claude-opus-5-5]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+cache_write_5m = 5.00
+cache_write_1h = 8.00
+
+[prices.claude-sonnet-5-5]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+cache_write_5m = 2.50
+cache_write_1h = 4.00
+
+[prices.claude-haiku-5-5]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+cache_write_5m = 0.125
+cache_write_1h = 0.20
+# A request whose whole prompt is longer than this pays five times these prices.
+long_prompt_over = 100000
+long_prompt_factor = 5

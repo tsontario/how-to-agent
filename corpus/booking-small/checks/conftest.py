@@ -4,6 +4,7 @@
 --phase    main, after_restart, before_upgrade or after_upgrade
 --state    a file that carries what one phase stored to the phase that verifies it
 --results  where to write the outcome of every check, as JSON
+--inventory  run nothing, and write the list of every check that applies, whatever its phase
 """
 
 import json
@@ -22,6 +23,7 @@ def pytest_addoption(parser):
     parser.addoption("--phase", default="main", choices=PHASES)
     parser.addoption("--state", default="state.json")
     parser.addoption("--results", default=None)
+    parser.addoption("--inventory", default=None)
 
 
 def pytest_configure(config):
@@ -40,12 +42,18 @@ def tags(item):
 
 def pytest_collection_modifyitems(config, items):
     applies = set(config.getoption("--applies").split(","))
-    keep, drop = [], []
+    keep, drop, inventory = [], [], []
     for item in items:
         requirements, since, phase = tags(item)
         if not requirements:
             raise pytest.UsageError(f"{item.nodeid} names no Requirement")
+        if since in applies:
+            inventory.append({"check": item.nodeid, "requirements": requirements, "since": since, "phase": phase})
         (keep if since in applies and phase == config.getoption("--phase") else drop).append(item)
+    if config.getoption("--inventory"):
+        with open(config.getoption("--inventory"), "w") as out:
+            json.dump(inventory, out, indent=1)
+        keep, drop = [], items[:]
     config.hook.pytest_deselected(items=drop)
     items[:] = keep
 
@@ -63,7 +71,7 @@ def pytest_runtest_makereport(item, call):
 
 def pytest_sessionfinish(session):
     config = session.config
-    if config.getoption("--results"):
+    if config.getoption("--results") and not config.getoption("--inventory"):
         with open(config.getoption("--results"), "w") as out:
             json.dump({"phase": config.getoption("--phase"), "applies": config.getoption("--applies").split(","),
                        "checks": list(config.outcomes.values())}, out, indent=1)
