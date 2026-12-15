@@ -429,7 +429,7 @@ def retire_resource(resource_id, user, **_):
     return 200, resource_json(find("resources", resource_id))
 
 
-def start_creating(resource_id, body, user, headers, path, fields):
+def start_creating(resource_id, body, user, headers, path, fields, numbers=()):
     """What creating a Booking and creating a Series share, up to the point where the title has been checked."""
     if BUG == "wrong_precedence" and isinstance(body, dict):
         parse_instant(body.get("start"))
@@ -440,6 +440,8 @@ def start_creating(resource_id, body, user, headers, path, fields):
     if earlier:
         return user, resource, key, earlier, None
     if not isinstance(body, dict) or not all(isinstance(body.get(name), str) for name in fields):
+        raise Refusal("invalid_request")
+    if not all(is_number(body.get(name)) for name in numbers):
         raise Refusal("invalid_request")
     if key is not None and len(key) > 100:
         raise Refusal("invalid_request")
@@ -465,11 +467,10 @@ def create_booking(resource_id, body, user, headers, path, **_):
 
 
 def create_series(resource_id, body, user, headers, path, **_):
-    user, resource, key, earlier, title = start_creating(resource_id, body, user, headers, path, ("title", "start", "end", "repeat"))
+    user, resource, key, earlier, title = start_creating(resource_id, body, user, headers, path,
+                                                         ("title", "start", "end", "repeat"), numbers=("count",))
     if earlier:
         return 200, series_json(find("series", earlier))
-    if not is_number(body.get("count")):
-        raise Refusal("invalid_request")
     if body["repeat"] not in ("daily", "weekly") or not is_whole(body["count"], 2, 30):
         raise Refusal("invalid_repeat")
     start, end = parse_instant(body["start"]), parse_instant(body["end"])
