@@ -631,6 +631,8 @@ def free_resources(query, **_):
 def usage(resource_id, query, **_):
     find("resources", resource_id)
     start, end = check_window(raw_window(query), longest=timedelta(days=31))
+    if any(moment.minute % 15 or moment.second for moment in (start, end)):
+        raise Refusal("invalid_interval")
     total, by_user = {"booked_minutes": 0, "bookings": 0}, {}
     for row in DB.execute("SELECT * FROM bookings WHERE resource_id = ? AND status = 'active'", (resource_id,)):
         a, b = parse_instant(row["start"]), parse_instant(row["end"])

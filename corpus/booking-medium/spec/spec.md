@@ -99,7 +99,7 @@ Creating or cancelling a Series creates or cancels Bookings, so it is done for a
 - **R-039** A client can ask for the next free slot of a Resource by giving an instant `after` and a length `minutes`, which is a multiple of 15 from 15 to 480. The answer is the earliest interval of that length that starts on a slot boundary, starts no earlier than `after` and no earlier than now, starts no more than 31 days after `after`, and on which a new Booking would be refused neither with `outside_hours` nor with `conflict`. The answer gives that interval as its `slot`. When there is no such interval, or the Resource is retired, the `slot` is `null`. An `after` that is not an instant is refused with `invalid_time`, and any other `minutes` with `invalid_interval`.
 - **R-040** A client can list the Bookings that belong to a User, on every Resource, that overlap a window given by `from` and `to`, ordered by `start`. Bookings with the same `start` may come in any order. Cancelled Bookings and the window follow the rules of R-010. A User with no such Bookings gets an empty list.
 - **R-041** A client can ask which Resources are free for an interval given by `start` and `end`, which must satisfy R-005. The answer is every Resource that is not retired and on which a new Booking with that interval would be refused neither with `outside_hours` nor with `conflict`, in the order of R-003.
-- **R-042** A client can ask how much a Resource is used within a window given by `from` and `to`, under the rules R-014 gives for a window. The answer gives `booked_minutes`, the number of minutes of the window covered by active Bookings, and `bookings`, the number of active Bookings that overlap the window. Under `by_user` it gives the same two numbers for each User who has at least one of those Bookings, keyed by User id.
+- **R-042** A client can ask how much a Resource is used within a window given by `from` and `to`, under the rules R-014 gives for a window. Both must also be slot boundaries, otherwise the request is refused with `invalid_interval`. The answer gives `booked_minutes`, the number of minutes of the window covered by active Bookings, and `bookings`, the number of active Bookings that overlap the window. Under `by_user` it gives the same two numbers for each User who has at least one of those Bookings, keyed by User id.
 
 ### Everything is kept
 
@@ -130,7 +130,7 @@ Codes, in the order that decides which one is given when several apply:
 | 9 | `invalid_limit` | 422 | See R-024 |
 | 10 | `invalid_repeat` | 422 | See R-029 |
 | 11 | `invalid_time` | 422 | A value that must be an instant is not one |
-| 12 | `invalid_interval` | 422 | See R-005, R-010, R-014 and R-039 |
+| 12 | `invalid_interval` | 422 | See R-005, R-010, R-014, R-039 and R-042 |
 | 13 | `in_the_past` | 422 | See R-006 |
 | 14 | `outside_hours` | 422 | See R-022 |
 | 15 | `name_taken`, `conflict` | 409 | See R-002 and R-007 |
