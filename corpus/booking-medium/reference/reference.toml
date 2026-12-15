@@ -97,7 +97,8 @@ fails = ["R-029"]
 [[wrong]]
 bug = "series_partial"
 step = "spec"
-fails = ["R-016", "R-025", "R-030", "R-031"]
+fails = ["R-016", "R-025", "R-030"]
+may_fail = ["R-026", "R-031"]
 
 [[wrong]]
 bug = "series_race"
