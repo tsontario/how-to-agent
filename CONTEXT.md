@@ -126,3 +126,21 @@ _Avoid_: Problem, weakness
 
 **Failure report**:
 The account, written after a Design's Runs, of each Evidenced failure: how often it appeared, what it cost on the Scorecard, and its cause.
+
+### Diagnostic measures
+
+**Diagnostic measure**:
+A named measure with one fixed definition, taken the same way for every Run, that helps explain a result and is never part of the Scorecard.
+_Avoid_: Metric, KPI
+
+**Time to repair**:
+A Diagnostic measure: how long an Acceptance check stays failing after one of the Design's own merges breaks it, until a later merge makes it pass again.
+
+**False finish**:
+A Diagnostic measure: a Step the Design declares finished while a Requirement that applies in it still fails.
+
+**Prompt size**:
+A Diagnostic measure: the number of tokens going into one request to a model, cached ones included.
+
+**Rejected merge**:
+A Diagnostic measure: an attempt to merge that fails, because the repository refuses it or because it conflicts with work merged since the agent began.
