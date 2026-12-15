@@ -11,9 +11,10 @@ Run these from the top of the repository.
 | Prove a Scenario's Acceptance checks | `python testbed/prove_checks.py corpus/booking-small` |
 | Test the Testbed itself, with no model and no sign-in | `python testbed/selftest/selftest.py` |
 | Run a Design | `python testbed/run.py designs/baseline corpus/booking-small --epoch epochs/2026-12.toml` |
+| Judge finished Runs, which fills in line 4 of their Scorecards | `python testbed/judge/judge.py runs/<run id> ...` |
 | Show one Run's Scorecard, or the profile across several | `python testbed/scorecard.py runs/<run id> ...` |
 
-A Design's model requests use the credential in the environment of the shell that starts the Run. Set one of:
+A Design's model requests, and the Judge's, use the credential in the environment of the shell that starts them. Set one of:
 
 - `CLAUDE_CODE_OAUTH_TOKEN`, to use a Claude subscription. `claude setup-token` makes one.
 - `ANTHROPIC_API_KEY`, to pay by use. If both are set, Claude Code uses the key.
@@ -24,6 +25,12 @@ A Design's model requests use the credential in the environment of the shell tha
 2. For each Step of the Scenario, the Step's material is put in the Design's inbox and `/design/handle` is called. The Step ends when that returns, or when the Time allowance runs out, at which point it is stopped.
 3. When a Step ends, the pipeline takes every merge made during it, builds it with `docker build .` and runs the Acceptance checks against it, on a network with no way out. If nothing was merged during the Step, what `main` already held is checked against what is now wanted.
 4. After the last Step the Trace, the meter's record and the repository are collected into `runs/<run id>/`, everything is torn down, and the Scorecard is written.
+
+## How a Run is judged
+
+`judge.py` gives the Judge the material in the Run's `inbox/`, the Rubric ([`judge/rubric.md`](judge/rubric.md)) and every file on `main` as the Run left it. It does so three times, each a fresh Claude Code session at the Epoch's version, in a container of its own and with no tools. The result is `judgement.json`, and line 4 of the Scorecard is filled in from it. Until then that line says "not judged yet". The reasons are in [ADR 0009](../docs/adr/0009-the-judge-reads-three-times-and-runs-nothing.md).
+
+The Judge has not yet read anything through a real model. The self-test covers the rest with a stand-in.
 
 ## What a Design must provide
 
@@ -52,6 +59,8 @@ A Design never sees the Acceptance checks, and has no access to Docker.
 | | |
 | - | - |
 | `scorecard.json` | The Scorecard. |
+| `judgement.json` | Once judged: each criterion's score, and every Reading with its reasons and evidence. |
+| `inbox/` | The material of each Step, as the Design was given it. |
 | `run.json` | The Design, Scenario and Epoch as they were, and when and how each Step ended. |
 | `pipeline/NNN.json` | For each merge: whether it built, and every check with its Requirements and outcome. Logs are in `pipeline/NNN/`. |
 | `meter.jsonl` | One line per model request, with the usage the provider reported. |
@@ -62,7 +71,6 @@ Two rules for whoever starts Runs. A Run that was paused or interrupted is throw
 
 ## Not built yet
 
-- Scorecard line 4, judged quality.
 - Silent Events and the surfaces a Design would watch them on. The pipeline runs between Steps for now and has to run during them before a Silent Event can end a Step.
 - Answering a Design's Checkpoints from a script.
 - Anything that forces model requests through the meter. A Design's container has open network access, so this rests on the Design following the contract.

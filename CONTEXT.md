@@ -75,6 +75,19 @@ _Avoid_: Transcript, log
 The fixed set of measures reported for a Design on a Scenario in an Epoch, kept as a profile and never one number.
 _Avoid_: Score, rating
 
+**Judge**:
+The model, pinned by the Epoch and the same for every Design, that scores the repository a Run left by reading it.
+_Avoid_: Reviewer, grader
+
+**Rubric**:
+The fixed criteria the Judge scores, and what each score means. Changing any word of it makes a new Rubric.
+
+**Reading**:
+One pass of the Judge over a repository, starting from nothing. A Run is judged by several Readings.
+
+**Judgement**:
+What the Judge found for one Run: a score for each criterion of the Rubric, with the evidence for it.
+
 ### Kinds of Event
 
 **Requirement change**:

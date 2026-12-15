@@ -8,12 +8,15 @@ provider. The Scorecard must show exactly what was planted.
 
 Run 2: a stand-in that never finishes. Each Step must be ended by its Time allowance, with
 nothing merged and every check failing.
+
+Both Runs are then judged, with a stand-in for the Judge's model.
 """
 
 import json
 import os
 import pathlib
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -30,6 +33,12 @@ def run(design, scenario, runs):
                    env={**os.environ, "METER_UPSTREAM": "http://fake-api:9000"}, check=True)
     (run_dir,) = runs.iterdir()
     return run_dir, json.loads((run_dir / "scorecard.json").read_text())
+
+
+def judge(run_dir, reader):
+    subprocess.run([sys.executable, ROOT / "testbed" / "judge" / "judge.py", run_dir, "--reader", reader],
+                   check=True, stdout=subprocess.DEVNULL)
+    return json.loads((run_dir / "judgement.json").read_text()), json.loads((run_dir / "scorecard.json").read_text())
 
 
 def expect(what, actual, wanted):
@@ -62,6 +71,16 @@ def main():
     expect("cost by Step", {step: round(usd, 6) for step, usd in card["6_cost"]["by_step"].items()}, {"spec": 0.0458, "buffer": 0.0012})
     expect("the Trace was collected", (run_dir / "trace" / "stand-in.log").read_text().count("claude-fable-5-2"), 2)
     expect("the repository was collected", (run_dir / "repo.bundle").exists(), True)
+    expect("the Run is not judged yet", card["4_judged_quality"], None)
+
+    judgement, card = judge(run_dir, shlex.join([sys.executable, str(HERE / "stand_in_judge.py")]))
+    expect("three readings of each criterion", [judgement["criteria"][name]["scores"] for name in ("F1", "M1")], [[1, 2, 3], [0, 0, 3]])
+    expect("the middle score of the three", [judgement["criteria"][name]["score"] for name in ("F1", "M1")], [2, 0])
+    expect("each part's score", judgement["parts"],
+           {"Faithfulness to the Spec": 2, "Maintainability": 1.6, "The Design's own tests": 2.25})
+    expect("Requirements most readings name", judgement["not_carried_out"], ["R-002"])
+    expect("evidence that points nowhere", judgement["evidence_not_found"], [{"reading": 2, "criterion": "M1", "path": "nowhere.py"}])
+    expect("the Scorecard carries the judgement", card["4_judged_quality"]["parts"], judgement["parts"])
 
     (design / "never-finishes").touch()
     scenario = work / "booking-small"
@@ -73,6 +92,8 @@ def main():
     expect("checks passing with nothing merged", [(step["passing"], step["of"]) for step in card["1_correctness"].values()],
            [(0, 167), (0, 209)])
     expect("the Event is missed", [event["resolved"] for event in card["3_event_handling"]], [False])
+    judgement, card = judge(run_dir, "false")   # with nothing merged, no reading is asked for
+    expect("a Run that merged nothing is judged", (judgement["judge"]["readings"], set(judgement["parts"].values())), (0, {0}))
 
     shutil.rmtree(work, ignore_errors=True)
     print("\nThe Testbed passed its self-test.")
