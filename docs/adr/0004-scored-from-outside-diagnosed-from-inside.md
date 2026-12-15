@@ -1,0 +1,7 @@
+# A Design is a black box: scored from outside, diagnosed from inside
+
+The Testbed deals with every Design through one fixed boundary. Going in: the Spec, Announced Events, and access to the Testbed's observable surfaces. Coming out: merges to the repository and a declaration that a Step is finished. Everything on the Scorecard is measured by the Testbed at that boundary, including cost and time, and a Design's own tests, reviews and reports never count. Agents that write, test and review the same work can share one misreading of the Spec and report it as success, so only an outside judge, the same for every Design, gives comparable results. It also means a new Design never requires a change to the Testbed. Acceptance checks are written before any Design runs against a Scenario, by someone outside every Design.
+
+A score cannot say why a Run failed, so diagnosis may look inside. The Trace holds whatever the Design's harness exposes and never feeds the Scorecard.
+
+For now every Design is built on Claude Code, which gives a rich Trace and removes the provider as a second variable. Findings are stated for the pinned model and harness only. The method carries over to other providers unchanged and the kinds of failure probably do, but where a Design breaks and which one wins are not assumed to. When a wider claim is wanted, selected Designs are re-run with only the provider swapped, as a Variation.
