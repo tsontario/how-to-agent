@@ -114,6 +114,10 @@ _Avoid_: Rescue, manual fix, nudge
 
 ### Lineage
 
+**Baseline**:
+The Design with no Parent, a single agent working without advice, from which every other Design descends.
+_Avoid_: Control, generation zero, single-agent model
+
 **Parent**:
 A Design that another Design is derived from.
 _Avoid_: Predecessor, base, ancestor
