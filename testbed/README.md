@@ -47,6 +47,17 @@ Inside its container a Design finds:
 
 A Design never sees the Acceptance checks, and has no access to Docker.
 
+## What a Scenario holds
+
+A Scenario is a directory under `corpus/` holding:
+
+- `scenario.toml`: its Steps in order, each with its kind, its material and its Time allowance.
+- The material of each Step: a folder for the Spec and one for each Event.
+- `checks/`: its Acceptance checks. Each names the Requirements it decides, the Step that brought it in and the phase it runs in.
+- `reference/`: a reference build and deliberately wrong variants of it, which `prove_checks.py` uses to prove the checks.
+
+A rung of a Ladder can name the rung below it under `checks_from`. That rung's checks then apply to it unchanged and run together with its own.
+
 ## What a Run leaves in `runs/<run id>/`
 
 | | |
