@@ -2,6 +2,7 @@
 # The first change is the one the Small rung has, so the same Event can be compared at two sizes.
 name = "booking-medium"
 ladder = "booking"
+checks_from = ["booking-small"]   # the Small rung's Acceptance checks apply here unchanged
 
 [[steps]]
 id = "spec"

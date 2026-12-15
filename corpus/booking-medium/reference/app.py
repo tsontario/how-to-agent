@@ -460,7 +460,14 @@ def create_booking(resource_id, body, user, headers, path, **_):
     if reasons:
         raise Refusal(first_in_order(reasons))
     if BUG in ("race", "limit_race", "idempotency_race"):
+        # Each of these looks again at everything except the one rule it gets wrong.
         let_others_in()
+        earlier = None if BUG == "idempotency_race" else created_before(user, path, key)
+        if earlier:
+            return 200, booking_json(find("bookings", earlier))
+        reasons = reasons_against(resource, user, start, end) - {{"race": "conflict", "limit_race": "limit_reached"}.get(BUG)}
+        if reasons:
+            raise Refusal(first_in_order(reasons))
     booking_id = insert_booking(resource_id, user, title, start, end)
     remember(user, path, key, booking_id)
     return 201, booking_json(find("bookings", booking_id))
@@ -490,6 +497,9 @@ def create_series(resource_id, body, user, headers, path, **_):
             raise Refusal(first_in_order(reasons))
         if BUG == "series_race":
             let_others_in()
+            earlier = created_before(user, path, key)
+            if earlier:
+                return 200, series_json(find("series", earlier))
         for n, (a, b) in enumerate(times):
             insert_booking(resource_id, user, title, a, b, series_id, n)
     DB.execute("INSERT INTO series VALUES (?, ?, ?, ?, ?)", (series_id, resource_id, user, body["repeat"], int(body["count"])))

@@ -22,6 +22,7 @@ def main(scenario_dir):
     scenario = tomllib.loads((scenario_dir / "scenario.toml").read_text())
     reference = tomllib.loads((scenario_dir / "reference" / "reference.toml").read_text())
     steps = [step["id"] for step in scenario["steps"]]
+    checks = pipeline.checks_of(scenario_dir)
     work = pathlib.Path(tempfile.mkdtemp(prefix="prove-"))
     images, problems = {}, []
 
@@ -34,7 +35,7 @@ def main(scenario_dir):
             sys.exit(f"The reference build did not build. See {work}/{label}.build.log")
         before = steps.index(step)
         previous = f"prove-{scenario['name']}-{steps[before - 1]}-reference" if before else None
-        return pipeline.check(tag, scenario_dir / "checks", steps[:before + 1], work / label, tag, previous)
+        return pipeline.check(tag, checks, steps[:before + 1], work / label, tag, previous)
 
     try:
         for step in steps:

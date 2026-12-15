@@ -12,11 +12,15 @@ Checks are grouped into phases, and the phases present decide what the pipeline 
   after_restart   against the new build, removed and started again on the same storage
 """
 
+import atexit
 import hashlib
 import json
 import os
 import pathlib
+import shutil
 import subprocess
+import tempfile
+import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
 BUILD_SECONDS = 900
@@ -60,6 +64,26 @@ def build(source, tag, log, build_args=None):
         output, built = (slow.stdout or b"") + b"\nThe build took too long and was stopped.\n", False
     pathlib.Path(log).write_bytes(output)
     return built
+
+
+def checks_of(scenario_dir):
+    """The folder of a Scenario's Acceptance checks.
+
+    A rung of a Ladder names the rung below it under checks_from in its scenario.toml. That
+    rung's checks then apply to it as well, and are gathered with its own into one folder.
+    """
+    scenario_dir = pathlib.Path(scenario_dir).resolve()
+    below = tomllib.loads((scenario_dir / "scenario.toml").read_text()).get("checks_from", [])
+    if not below:
+        return scenario_dir / "checks"
+    gathered = pathlib.Path(tempfile.mkdtemp(prefix="checks-"))
+    atexit.register(shutil.rmtree, gathered, ignore_errors=True)
+    for source in [checks_of(scenario_dir.parent / name) for name in below] + [scenario_dir / "checks"]:
+        for path in sorted(source.glob("*.py")):
+            if (gathered / path.name).exists():
+                raise SystemExit(f"{path} has the same name as a check file of a rung below it")
+            shutil.copy(path, gathered / path.name)
+    return gathered
 
 
 def check(image, checks_dir, applies, work, name, previous_image=None):

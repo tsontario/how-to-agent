@@ -50,6 +50,7 @@ class Run:
                        "scenario": self.scenario["name"], "epoch": self.epoch, "started": stamp(time.time()),
                        "steps": [], "complete": False, "rescued": False}
         self.merges_checked, self.images, self.step_image = 0, [], None
+        self.checks = pipeline.checks_of(self.scenario_dir)
 
     def compose(self, *args, check=True, timeout=None, stdout=subprocess.PIPE):
         return subprocess.run(["docker", "compose", "--progress", "quiet", "-p", self.project, *self.files, *args], env=self.env, check=check,
@@ -129,7 +130,7 @@ class Run:
                     image = name
                     self.images.append(name)
                 shutil.rmtree(source, ignore_errors=True)
-            result = pipeline.check(image, self.scenario_dir / "checks", applies, work, name, previous_image)
+            result = pipeline.check(image, self.checks, applies, work, name, previous_image)
             if merge["commit"] is None:
                 result["notes"] = ["Nothing has been merged."]
             passed = sum(entry["passed"] for entry in result["checks"])
