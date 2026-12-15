@@ -1,0 +1,5 @@
+# The Baseline is deliberately plain
+
+The Baseline is one headless Claude Code session with one context, on the strongest model of the Epoch, with default settings and built-in helper agents switched off. Its only instruction is: here is the Spec, build it in this repository, merge your work, say when you are finished. An Announced Event goes to a fresh session in the same repository, which knows only what the earlier session left there. Nothing watches for Silent Events, so the Baseline misses them all, and that is the evidence for the first Design with a feedback loop.
+
+We rejected a more capable starting point, with a tuned instruction and helper agents on, because every choice built into the Baseline is one that was never tested on its own. Later it would be impossible to tell whether a Variation was unnecessary or had already been smuggled in. Plain parts can also be composed deliberately over time. Early Variations may therefore look trivial, such as telling the agent to run its tests. They are cheap, come with evidence, and show which common advice matters.
