@@ -1,0 +1,7 @@
+# Adds a stand-in for the model provider. Paths are relative to the main Compose file.
+services:
+  fake-api:
+    image: python:3.12-slim
+    command: ["python", "-u", "/fake_api.py"]
+    volumes:
+      - ./selftest/fake_api.py:/fake_api.py:ro
