@@ -67,6 +67,8 @@ class Run:
         say(f"Run {self.id}: building the Design's container and starting the Testbed")
         if not any(os.environ.get(name) for name in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "METER_UPSTREAM")):
             say("Note: neither CLAUDE_CODE_OAUTH_TOKEN nor ANTHROPIC_API_KEY is set, so a Design that calls a model will fail")
+        if os.environ.get("CLAUDE_CODE_OAUTH_TOKEN") and os.environ.get("ANTHROPIC_API_KEY"):
+            say("Note: both credentials are set. Claude Code will use ANTHROPIC_API_KEY and pay by use, not the subscription")
         pipeline.checks_image()
         self.compose("up", "-d", "--quiet-pull", stdout=None)
         self.compose("exec", "-T", "-u", "root", "design", "sh", "-c", "mkdir -p /testbed/trace && chmod 777 /testbed/trace")

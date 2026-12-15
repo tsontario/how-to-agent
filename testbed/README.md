@@ -1,6 +1,6 @@
 # The Testbed
 
-Runs one Design against one Scenario in one Epoch under Docker Compose, and writes the Run's Scorecard. It needs Docker with Compose, and Python 3.11 or later. Nothing else is installed on the machine, and a finished Run leaves no containers, images or volumes behind.
+Runs one Design against one Scenario in one Epoch under Docker Compose, and writes the Run's Scorecard. It needs Docker with Compose, and Python 3.11 or later. Nothing else is installed on the machine. A finished Run removes every container, volume and image it made, except the small image the checks run in, which is kept for the next Run.
 
 ## Commands
 
