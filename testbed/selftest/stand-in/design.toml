@@ -1,0 +1,7 @@
+name = "stand-in"
+parents = []
+summary = "Not a Design. It merges the reference build with no model involved, to test the Testbed."
+roles = 1
+most_agents_at_once = 1
+instructions = []
+checkpoints = []

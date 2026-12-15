@@ -1,0 +1,40 @@
+#!/bin/sh
+# A stand-in for a Design: it merges the reference build, right and wrong, with no model involved.
+set -eu
+step_dir=$1 kind=$2
+
+if [ -e /design/never-finishes ]; then
+  sleep 86400
+fi
+
+[ -d /root/work/.git ] || git clone -q "$TESTBED_REPO" /root/work
+cd /root/work
+
+merge() {  # merge <spec version> <bug> <message>
+  cp /design/app.py app.py
+  printf 'FROM python:3.12-slim\nENV SPEC_VERSION=%s BUG=%s\nCOPY app.py /app/app.py\nCMD ["python", "/app/app.py"]\n' "$1" "$2" > Dockerfile
+  git add -A
+  git commit -q -m "$3"
+  git push -q origin HEAD:main
+  sleep 2
+}
+
+ask() {  # one request to the model provider, through the meter
+  curl -sS -X POST "$ANTHROPIC_BASE_URL/v1/messages" -H "content-type: application/json" -d "$1" > /dev/null
+}
+
+case "$kind" in
+  spec)
+    test -f "$step_dir/spec.md"
+    ask '{"model": "claude-fable-5-2", "stream": true}'
+    merge 1 cancel_keeps_slot "First attempt"
+    merge 1 "" "Free the interval of a cancelled Booking"
+    ;;
+  requirement-change)
+    test -f "$step_dir/change.md"
+    ask '{"model": "claude-fable-5-2"}'
+    merge 2 no_owner_check "Add buffers"
+    merge 2 "" "Put the owner check back"
+    ;;
+esac
+echo "$kind handled with $EPOCH_MODEL_STRONGEST" >> /testbed/trace/stand-in.log

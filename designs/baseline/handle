@@ -1,0 +1,14 @@
+#!/bin/sh
+# The whole Baseline: one fresh headless Claude Code session per Step, in the same repository.
+set -eu
+material=$1 kind=$2
+
+[ -d "$HOME/work/.git" ] || git clone -q "$TESTBED_REPO" "$HOME/work"
+cd "$HOME/work"
+
+exec claude --print "$(sed "s|{material}|$material|" "/design/instruction-$kind.md")" \
+  --model "$EPOCH_MODEL_STRONGEST" \
+  --disallowedTools "Agent,Workflow" \
+  --dangerously-skip-permissions \
+  --output-format stream-json --verbose \
+  > "/testbed/trace/$(basename "$material").jsonl"

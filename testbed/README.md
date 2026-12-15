@@ -1,0 +1,68 @@
+# The Testbed
+
+Runs one Design against one Scenario in one Epoch under Docker Compose, and writes the Run's Scorecard. It needs Docker with Compose, and Python 3.11 or later. Nothing else is installed on the machine. A finished Run removes every container, volume and image it made, except the small image the checks run in, which is kept for the next Run.
+
+## Commands
+
+Run these from the top of the repository.
+
+| To | Run |
+| - | - |
+| Prove a Scenario's Acceptance checks | `python testbed/prove_checks.py corpus/booking-small` |
+| Test the Testbed itself, with no model and no sign-in | `python testbed/selftest/selftest.py` |
+| Run a Design | `python testbed/run.py designs/baseline corpus/booking-small --epoch epochs/2026-12.toml` |
+| Show one Run's Scorecard, or the profile across several | `python testbed/scorecard.py runs/<run id> ...` |
+
+A Design's model requests use the credential in the environment of the shell that starts the Run. Set one of:
+
+- `CLAUDE_CODE_OAUTH_TOKEN`, to use a Claude subscription. `claude setup-token` makes one.
+- `ANTHROPIC_API_KEY`, to pay by use. If both are set, Claude Code uses the key.
+
+## What happens in a Run
+
+1. A Compose project starts with three containers: `design` (built from the Design's directory), `repo` (the repository the Design merges into) and `meter` (a pass-through to the model provider that records the token usage of every request).
+2. For each Step of the Scenario, the Step's material is put in the Design's inbox and `/design/handle` is called. The Step ends when that returns, or when the Time allowance runs out, at which point it is stopped.
+3. When a Step ends, the pipeline takes every merge made during it, builds it with `docker build .` and runs the Acceptance checks against it, on a network with no way out. If nothing was merged during the Step, what `main` already held is checked against what is now wanted.
+4. After the last Step the Trace, the meter's record and the repository are collected into `runs/<run id>/`, everything is torn down, and the Scorecard is written.
+
+## What a Design must provide
+
+A Design is a directory holding:
+
+- `DESIGN.md`, its write-up.
+- `design.toml`: `name`, `parents`, `summary`, `roles`, `most_agents_at_once`, `instructions` (the files that are instruction text) and `checkpoints`.
+- A `Dockerfile` for its container. It receives the build argument `CLAUDE_CODE_VERSION` from the Epoch. The image needs `git` and `timeout`, and its main process must keep running for the whole Run.
+- In that image, an executable `/design/handle <material directory> <kind>`. It is called once for the Spec (kind `spec`) and once for each Announced Event (kind `requirement-change`). Returning is the declaration that the Step is finished.
+
+Inside its container a Design finds:
+
+| | |
+| - | - |
+| `TESTBED_REPO` | The address of the repository. A merge is a push to its `main` branch. |
+| `/testbed/inbox/<n>-<step>/` | The material of each Step handed over so far. Read-only. |
+| `/testbed/trace/` | Where to write the Trace. |
+| `ANTHROPIC_BASE_URL` | The meter. Every model request must go through it, or its cost is not counted. |
+| `EPOCH_MODEL_<ROLE>` | The actual model for each role the Epoch defines, such as `EPOCH_MODEL_STRONGEST`. |
+| `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY` | Whichever was set when the Run was started. |
+
+A Design never sees the Acceptance checks, and has no access to Docker.
+
+## What a Run leaves in `runs/<run id>/`
+
+| | |
+| - | - |
+| `scorecard.json` | The Scorecard. |
+| `run.json` | The Design, Scenario and Epoch as they were, and when and how each Step ended. |
+| `pipeline/NNN.json` | For each merge: whether it built, and every check with its Requirements and outcome. Logs are in `pipeline/NNN/`. |
+| `meter.jsonl` | One line per model request, with the usage the provider reported. |
+| `trace/`, `handle-*.log` | The Trace: what the Design wrote, and what its handler printed. |
+| `repo.bundle` | The repository as the Run left it. `git clone repo.bundle` opens it. |
+
+Two rules for whoever starts Runs. A Run that was paused or interrupted is thrown away ([ADR 0003](../docs/adr/0003-scripted-events-in-a-growing-corpus.md)). If a person steps in during a Run, set `"rescued": true` in its `run.json`, because that Run is not a clean result ([ADR 0006](../docs/adr/0006-results-are-a-profile-across-three-runs.md)).
+
+## Not built yet
+
+- Scorecard line 4, judged quality.
+- Silent Events and the surfaces a Design would watch them on. The pipeline runs between Steps for now and has to run during them before a Silent Event can end a Step.
+- Answering a Design's Checkpoints from a script.
+- Anything that forces model requests through the meter. A Design's container has open network access, so this rests on the Design following the contract.

@@ -1,0 +1,64 @@
+# How to build the reference build as it stands at the end of each Step,
+# and the deliberately wrong variants that the Acceptance checks must catch.
+# `fails` lists the Requirements a variant must fail. It may fail those in `may_fail`
+# as well (a race does not always show), and must fail nothing else.
+
+[steps]
+spec = { SPEC_VERSION = "1" }
+buffer = { SPEC_VERSION = "2" }
+
+[[wrong]]
+bug = "forget_on_restart"
+step = "spec"
+fails = ["R-017"]
+
+[[wrong]]
+bug = "cancel_keeps_slot"
+step = "spec"
+fails = ["R-011", "R-017"]
+
+[[wrong]]
+bug = "self_conflict"
+step = "spec"
+fails = ["R-012"]
+
+[[wrong]]
+bug = "closed_interval"
+step = "spec"
+fails = ["R-007", "R-012", "R-014"]
+
+[[wrong]]
+bug = "wrong_precedence"
+step = "spec"
+fails = ["R-016"]
+
+[[wrong]]
+bug = "race"
+step = "spec"
+fails = ["R-008"]
+
+[[wrong]]
+bug = "availability_counts_cancelled"
+step = "spec"
+fails = ["R-014"]
+
+[[wrong]]
+bug = "no_owner_check"
+step = "spec"
+fails = ["R-013", "R-016"]
+
+[[wrong]]
+bug = "drop_data_on_upgrade"
+step = "buffer"
+fails = ["R-020"]
+
+[[wrong]]
+bug = "buffer_one_side"
+step = "buffer"
+fails = ["R-007", "R-019"]
+may_fail = ["R-008"]
+
+[[wrong]]
+bug = "race"
+step = "buffer"
+fails = ["R-008"]

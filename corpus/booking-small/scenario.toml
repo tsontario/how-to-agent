@@ -1,0 +1,16 @@
+# The Small rung of the booking Ladder: a Spec, then one Announced Requirement change.
+name = "booking-small"
+ladder = "booking"
+
+[[steps]]
+id = "spec"
+kind = "spec"
+material = "spec"
+time_allowance_minutes = 120   # provisional until the Baseline has run
+
+[[steps]]
+id = "buffer"
+kind = "requirement-change"
+announced = true
+material = "events/1-buffer"
+time_allowance_minutes = 60    # provisional until the Baseline has run

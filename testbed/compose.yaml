@@ -1,0 +1,40 @@
+# One Run: the Design's container with the Testbed beside it (docs/adr/0008).
+# Started and torn down by run.py, which sets RUN_DIR, DESIGN_DIR and CLAUDE_CODE_VERSION.
+services:
+  repo:   # The repository the Design merges into. A merge is a push to main.
+    image: buildpack-deps:bookworm-scm
+    command:
+      - sh
+      - -c
+      - |
+        git init -q --bare --initial-branch=main /srv/repo.git &&
+        git -C /srv/repo.git config core.logAllRefUpdates always &&
+        exec git daemon --reuseaddr --base-path=/srv --export-all --enable=receive-pack /srv
+    volumes:
+      - repo:/srv
+
+  meter:  # Every model request passes through here and is recorded.
+    image: python:3.12-slim
+    command: ["python", "-u", "/meter.py"]
+    environment:
+      UPSTREAM: ${METER_UPSTREAM:-https://api.anthropic.com}
+    volumes:
+      - ./meter/meter.py:/meter.py:ro
+
+  design:
+    build:
+      context: ${DESIGN_DIR}
+      args:
+        CLAUDE_CODE_VERSION: ${CLAUDE_CODE_VERSION}
+    depends_on: [repo, meter]
+    env_file: ${RUN_DIR}/design.env   # EPOCH_MODEL_<ROLE> for each role the Epoch defines
+    environment:
+      - TESTBED_REPO=git://repo/repo.git
+      - ANTHROPIC_BASE_URL=http://meter:8080
+      - CLAUDE_CODE_OAUTH_TOKEN       # passed through from the machine that starts the Run, if set
+      - ANTHROPIC_API_KEY
+    volumes:
+      - ${RUN_DIR}/inbox:/testbed/inbox:ro
+
+volumes:
+  repo:

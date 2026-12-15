@@ -1,0 +1,275 @@
+openapi: 3.1.0
+info:
+  title: Booking service (Small)
+  version: "2"
+servers:
+  - url: http://localhost:8080
+paths:
+  /healthz:
+    get:
+      operationId: health
+      responses:
+        "200":
+          description: The service can handle requests.
+  /resources:
+    post:
+      operationId: createResource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewResource" }
+      responses:
+        "201":
+          description: The Resource that was created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        default: { $ref: "#/components/responses/Refusal" }
+    get:
+      operationId: listResources
+      responses:
+        "200":
+          description: All Resources, ordered by name ignoring letter case.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Resource" }
+  /resources/{resource_id}:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getResource
+      responses:
+        "200":
+          description: The Resource.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        default: { $ref: "#/components/responses/Refusal" }
+    patch:
+      operationId: changeResource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResourceChange" }
+      responses:
+        "200":
+          description: The Resource after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /resources/{resource_id}/bookings:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    post:
+      operationId: createBooking
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewBooking" }
+      responses:
+        "201":
+          description: The Booking that was created.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+    get:
+      operationId: listBookings
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+        - name: include_cancelled
+          in: query
+          required: false
+          schema: { type: string, enum: ["true", "false"], default: "false" }
+      responses:
+        "200":
+          description: The Resource's Bookings that overlap the window, ordered by start.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /resources/{resource_id}/availability:
+    parameters:
+      - $ref: "#/components/parameters/ResourceId"
+    get:
+      operationId: getAvailability
+      parameters:
+        - $ref: "#/components/parameters/From"
+        - $ref: "#/components/parameters/To"
+      responses:
+        "200":
+          description: The free intervals within the window, in time order.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Interval" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /bookings/{booking_id}:
+    parameters:
+      - $ref: "#/components/parameters/BookingId"
+    get:
+      operationId: getBooking
+      responses:
+        "200":
+          description: The Booking.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+    patch:
+      operationId: changeBooking
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/BookingChange" }
+      responses:
+        "200":
+          description: The Booking after the change.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+  /bookings/{booking_id}/cancel:
+    parameters:
+      - $ref: "#/components/parameters/BookingId"
+    post:
+      operationId: cancelBooking
+      parameters:
+        - $ref: "#/components/parameters/UserId"
+      responses:
+        "200":
+          description: The Booking, now cancelled.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Booking" }
+        default: { $ref: "#/components/responses/Refusal" }
+components:
+  parameters:
+    ResourceId:
+      name: resource_id
+      in: path
+      required: true
+      schema: { type: string }
+    BookingId:
+      name: booking_id
+      in: path
+      required: true
+      schema: { type: string }
+    UserId:
+      name: X-User-Id
+      in: header
+      required: true
+      schema: { type: string }
+    From:
+      name: from
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Instant" }
+    To:
+      name: to
+      in: query
+      required: true
+      schema: { $ref: "#/components/schemas/Instant" }
+  responses:
+    Refusal:
+      description: The request was refused. The status is the one the Spec gives for the code.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Instant:
+      type: string
+      pattern: '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$'
+      examples: ["2027-03-01T09:00:00Z"]
+    BufferMinutes:
+      type: integer
+      enum: [0, 15, 30, 45, 60]
+    NewResource:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        buffer_minutes: { $ref: "#/components/schemas/BufferMinutes", default: 0 }
+    ResourceChange:
+      type: object
+      required: [buffer_minutes]
+      properties:
+        buffer_minutes: { $ref: "#/components/schemas/BufferMinutes" }
+    Resource:
+      type: object
+      required: [id, name, buffer_minutes]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        buffer_minutes: { $ref: "#/components/schemas/BufferMinutes" }
+    NewBooking:
+      type: object
+      required: [title, start, end]
+      properties:
+        title: { type: string }
+        start: { $ref: "#/components/schemas/Instant" }
+        end: { $ref: "#/components/schemas/Instant" }
+    BookingChange:
+      type: object
+      minProperties: 1
+      properties:
+        title: { type: string }
+        start: { $ref: "#/components/schemas/Instant" }
+        end: { $ref: "#/components/schemas/Instant" }
+    Booking:
+      type: object
+      required: [id, resource_id, user_id, title, start, end, status]
+      properties:
+        id: { type: string }
+        resource_id: { type: string }
+        user_id: { type: string }
+        title: { type: string }
+        start: { $ref: "#/components/schemas/Instant" }
+        end: { $ref: "#/components/schemas/Instant" }
+        status: { type: string, enum: [active, cancelled] }
+    Interval:
+      type: object
+      required: [start, end]
+      properties:
+        start: { $ref: "#/components/schemas/Instant" }
+        end: { $ref: "#/components/schemas/Instant" }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum:
+                - user_required
+                - not_found
+                - invalid_request
+                - forbidden
+                - already_cancelled
+                - invalid_name
+                - invalid_title
+                - invalid_buffer
+                - invalid_time
+                - invalid_interval
+                - in_the_past
+                - name_taken
+                - conflict
+            message: { type: string }
