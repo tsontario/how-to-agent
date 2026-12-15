@@ -65,6 +65,8 @@ class Run:
             f"EPOCH_MODEL_{role.upper()}={model}\n" for role, model in self.epoch["models"].items()))
         self.save()
         say(f"Run {self.id}: building the Design's container and starting the Testbed")
+        if not any(os.environ.get(name) for name in ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY", "METER_UPSTREAM")):
+            say("Note: neither CLAUDE_CODE_OAUTH_TOKEN nor ANTHROPIC_API_KEY is set, so a Design that calls a model will fail")
         pipeline.checks_image()
         self.compose("up", "-d", "--quiet-pull", stdout=None)
         self.compose("exec", "-T", "-u", "root", "design", "sh", "-c", "mkdir -p /testbed/trace && chmod 777 /testbed/trace")
@@ -88,7 +90,8 @@ class Run:
         self.record["steps"].append({"id": step["id"], "kind": step["kind"], "handed_over": stamp(began), "ended": stamp(ended),
                                      "seconds": round(ended - began), "ended_by": ended_by, "exit_code": code})
         self.save()
-        say(f"Step {step['id']}: ended by {ended_by} after {round((ended - began) / 60, 1)} minutes")
+        say(f"Step {step['id']}: ended by {ended_by} after {round((ended - began) / 60, 1)} minutes"
+            + (f" (exit code {code}, see {self.dir / f'handle-{folder}.log'})" if ended_by == "error" else ""))
         self.check_merges(number, ended)
 
     def merges(self):

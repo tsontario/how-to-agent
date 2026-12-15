@@ -62,10 +62,21 @@ class Meter(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def body(self):
+        if "chunked" in self.headers.get("Transfer-Encoding", "").lower():
+            parts = []
+            while size := int(self.rfile.readline().split(b";")[0].strip() or b"0", 16):
+                parts.append(self.rfile.read(size))
+                self.rfile.readline()
+            while self.rfile.readline().strip():
+                pass
+            return b"".join(parts)
+        length = int(self.headers.get("Content-Length") or 0)
+        return self.rfile.read(length) if length else None
+
     def relay(self):
         started = time.time()
-        length = int(self.headers.get("Content-Length") or 0)
-        body = self.rfile.read(length) if length else None
+        body = self.body()
         headers = {name: value for name, value in self.headers.items() if name.lower() not in HOP_BY_HOP}
         connect = http.client.HTTPSConnection if UPSTREAM.scheme == "https" else http.client.HTTPConnection
         upstream = connect(UPSTREAM.netloc, timeout=3600)
@@ -80,14 +91,16 @@ class Meter(BaseHTTPRequestHandler):
             for name, value in answer.getheaders():
                 if name.lower() not in HOP_BY_HOP:
                     self.send_header(name, value)
-            self.send_header("Transfer-Encoding", "chunked")
+            empty = self.command == "HEAD" or answer.status in (204, 304)
+            self.send_header("Content-Length" if empty else "Transfer-Encoding", "0" if empty else "chunked")
             self.end_headers()
             answering = True
-            while chunk := answer.read1(65536):
+            while not empty and (chunk := answer.read1(65536)):
                 usage.feed(chunk)
                 self.wfile.write(b"%x\r\n%s\r\n" % (len(chunk), chunk))
                 self.wfile.flush()
-            self.wfile.write(b"0\r\n\r\n")
+            if not empty:
+                self.wfile.write(b"0\r\n\r\n")
             usage.finish()
             record.update(status=answer.status, model=usage.model, usage=usage.usage)
         except OSError as problem:

@@ -1,0 +1,7 @@
+name = "baseline"
+parents = []
+summary = "One headless Claude Code session per Step: strongest model, default settings, no helper agents, one short instruction."
+roles = 1
+most_agents_at_once = 1
+instructions = ["instruction-spec.md", "instruction-requirement-change.md"]
+checkpoints = []
