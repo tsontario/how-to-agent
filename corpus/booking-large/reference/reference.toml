@@ -1,0 +1,369 @@
+# How to build the reference build as it stands at the end of each Step,
+# and the deliberately wrong variants that the Acceptance checks must catch.
+# `fails` lists the Requirements a variant must fail. It may fail those in `may_fail`
+# as well (a race does not always show), and must fail nothing else.
+# The variants break what this rung adds. What the lower rungs ask for is proven by their own variants.
+
+[steps]
+spec = { SPEC_VERSION = "1" }
+buffer = { SPEC_VERSION = "2" }
+managers = { SPEC_VERSION = "3" }
+week = { SPEC_VERSION = "4" }
+
+[[wrong]]
+bug = "forget_on_restart"
+step = "spec"
+fails = ["R-017", "R-043", "R-094"]
+
+[[wrong]]
+bug = "closures_in_memory"
+step = "spec"
+fails = ["R-094"]
+
+[[wrong]]
+bug = "waiting_in_memory"
+step = "spec"
+fails = ["R-094"]
+
+[[wrong]]
+bug = "rules_any_value"
+step = "spec"
+fails = ["R-047"]
+
+[[wrong]]
+bug = "min_above_max"
+step = "spec"
+fails = ["R-016", "R-047"]
+
+[[wrong]]
+bug = "ignore_lengths"
+step = "spec"
+fails = ["R-016", "R-048", "R-061", "R-070", "R-076", "R-087", "R-094"]
+
+[[wrong]]
+bug = "ignore_notice"
+step = "spec"
+fails = ["R-016", "R-049", "R-087"]
+
+[[wrong]]
+bug = "ignore_days_ahead"
+step = "spec"
+fails = ["R-016", "R-050", "R-053", "R-076", "R-087"]
+
+[[wrong]]
+bug = "ignore_weekly_limit"
+step = "spec"
+fails = ["R-016", "R-025", "R-051", "R-052", "R-076", "R-078", "R-087"]
+
+[[wrong]]
+bug = "week_from_sunday"
+step = "spec"
+fails = ["R-051", "R-052", "R-087"]
+
+[[wrong]]
+bug = "weekly_race"
+step = "spec"
+fails = ["R-052"]
+
+[[wrong]]
+bug = "rules_change_cancels"
+step = "spec"
+fails = ["R-016", "R-053", "R-056", "R-087"]
+
+[[wrong]]
+bug = "features_sorted"
+step = "spec"
+fails = ["R-054", "R-094"]
+
+[[wrong]]
+bug = "party_any_number"
+step = "spec"
+fails = ["R-016", "R-055", "R-061"]
+
+[[wrong]]
+bug = "ignore_capacity"
+step = "spec"
+fails = ["R-016", "R-056", "R-061", "R-076", "R-094"]
+
+[[wrong]]
+bug = "notes_trimmed"
+step = "spec"
+fails = ["R-057"]
+
+[[wrong]]
+bug = "party_unrecorded"
+step = "spec"
+fails = ["R-058"]
+may_fail = ["R-083"]
+
+[[wrong]]
+bug = "features_any_of"
+step = "spec"
+fails = ["R-059", "R-060"]
+
+[[wrong]]
+bug = "min_capacity_unstated"
+step = "spec"
+fails = ["R-059"]
+
+[[wrong]]
+bug = "group_by_creation"
+step = "spec"
+fails = ["R-036", "R-061"]
+
+[[wrong]]
+bug = "group_includes_retired"
+step = "spec"
+fails = ["R-061"]
+
+[[wrong]]
+bug = "group_race"
+step = "spec"
+fails = ["R-061", "R-062"]
+
+[[wrong]]
+bug = "closure_any_interval"
+step = "spec"
+fails = ["R-016", "R-063"]
+
+[[wrong]]
+bug = "closure_over_booking"
+step = "spec"
+fails = ["R-016", "R-064", "R-069"]
+
+[[wrong]]
+bug = "ignore_closures"
+step = "spec"
+fails = ["R-016", "R-061", "R-065", "R-067", "R-070", "R-071", "R-076", "R-087", "R-094"]
+
+[[wrong]]
+bug = "closures_list_all"
+step = "spec"
+fails = ["R-066"]
+
+[[wrong]]
+bug = "closure_remove_keeps"
+step = "spec"
+fails = ["R-067"]
+
+[[wrong]]
+bug = "availability_ignores_closures"
+step = "spec"
+fails = ["R-068", "R-090"]
+
+[[wrong]]
+bug = "next_free_ignores_closures"
+step = "spec"
+fails = ["R-068"]
+
+[[wrong]]
+bug = "free_resources_ignore_closures"
+step = "spec"
+fails = ["R-068"]
+
+[[wrong]]
+bug = "closure_race"
+step = "spec"
+fails = ["R-069"]
+
+[[wrong]]
+bug = "waiting_always"
+step = "spec"
+fails = ["R-016", "R-070"]
+
+[[wrong]]
+bug = "waiting_never_fulfilled"
+step = "spec"
+fails = ["R-058", "R-071", "R-072", "R-073", "R-074", "R-075", "R-081", "R-094"]
+
+[[wrong]]
+bug = "waiting_newest_first"
+step = "spec"
+fails = ["R-071", "R-072", "R-074"]
+
+[[wrong]]
+bug = "waiting_ignores_limit"
+step = "spec"
+fails = ["R-071", "R-072"]
+
+[[wrong]]
+bug = "waiting_after_each"
+step = "spec"
+fails = ["R-071"]
+
+[[wrong]]
+bug = "fulfilled_by_canceller"
+step = "spec"
+fails = ["R-072"]
+
+[[wrong]]
+bug = "withdraw_any_user"
+step = "spec"
+fails = ["R-073"]
+
+[[wrong]]
+bug = "waiting_list_all"
+step = "spec"
+fails = ["R-071", "R-074", "R-094"]
+
+[[wrong]]
+bug = "waiting_race"
+step = "spec"
+fails = ["R-075"]
+
+[[wrong]]
+bug = "move_ignores_rules"
+step = "spec"
+fails = ["R-016", "R-076", "R-080"]
+
+[[wrong]]
+bug = "move_unrecorded"
+step = "spec"
+fails = ["R-077", "R-081", "R-082", "R-094"]
+may_fail = ["R-083"]
+
+[[wrong]]
+bug = "transfer_ignores_limit"
+step = "spec"
+fails = ["R-016", "R-078"]
+
+[[wrong]]
+bug = "transfer_keeps_owner"
+step = "spec"
+fails = ["R-078", "R-079", "R-081", "R-082", "R-094"]
+
+[[wrong]]
+bug = "transfer_unrecorded"
+step = "spec"
+fails = ["R-078", "R-079", "R-081", "R-082", "R-094"]
+may_fail = ["R-083"]
+
+[[wrong]]
+bug = "move_race"
+step = "spec"
+fails = ["R-080"]
+
+[[wrong]]
+bug = "version_fixed"
+step = "spec"
+fails = ["R-016", "R-081", "R-082", "R-083", "R-094"]
+
+[[wrong]]
+bug = "ignore_if_match"
+step = "spec"
+fails = ["R-016", "R-082", "R-083", "R-094"]
+
+[[wrong]]
+bug = "if_match_race"
+step = "spec"
+fails = ["R-083"]
+
+[[wrong]]
+bug = "retitle_all"
+step = "spec"
+fails = ["R-084", "R-085"]
+
+[[wrong]]
+bug = "extend_from_last_booking"
+step = "spec"
+fails = ["R-085"]
+
+[[wrong]]
+bug = "extend_partial"
+step = "spec"
+fails = ["R-086", "R-087"]
+
+[[wrong]]
+bug = "series_ignores_closures"
+step = "spec"
+fails = ["R-016", "R-087"]
+
+[[wrong]]
+bug = "series_past_weekly_limit"
+step = "spec"
+fails = ["R-016", "R-087"]
+
+[[wrong]]
+bug = "narrowing_ignored"
+step = "spec"
+fails = ["R-088"]
+
+[[wrong]]
+bug = "resource_history_logs_noop"
+step = "spec"
+fails = ["R-089"]
+
+[[wrong]]
+bug = "days_ignore_hours"
+step = "spec"
+fails = ["R-090"]
+
+[[wrong]]
+bug = "user_usage_unsplit"
+step = "spec"
+fails = ["R-091"]
+
+[[wrong]]
+bug = "csv_unquoted"
+step = "spec"
+fails = ["R-092"]
+
+[[wrong]]
+bug = "cancel_many_any_user"
+step = "spec"
+fails = ["R-093"]
+
+[[wrong]]
+bug = "cancel_many_by_overlap"
+step = "spec"
+fails = ["R-093"]
+
+[[wrong]]
+bug = "drop_data_on_upgrade"
+step = "buffer"
+fails = ["R-020"]
+
+[[wrong]]
+bug = "closure_buffered"
+step = "buffer"
+fails = ["R-014", "R-039", "R-064", "R-065", "R-068"]
+
+[[wrong]]
+bug = "move_ignores_buffer"
+step = "buffer"
+fails = ["R-007", "R-076"]
+
+[[wrong]]
+bug = "drop_data_on_upgrade"
+step = "managers"
+fails = ["R-020", "R-046"]
+
+[[wrong]]
+bug = "closure_by_anyone"
+step = "managers"
+fails = ["R-015", "R-016", "R-045"]
+
+[[wrong]]
+bug = "drop_data_on_upgrade"
+step = "week"
+fails = ["R-020", "R-046", "R-097"]
+
+[[wrong]]
+bug = "week_accepts_reversed"
+step = "week"
+fails = ["R-016", "R-095"]
+
+[[wrong]]
+bug = "week_ignored"
+step = "week"
+fails = ["R-022", "R-030", "R-038", "R-039", "R-041", "R-061", "R-071", "R-076", "R-085", "R-090", "R-094"]
+
+[[wrong]]
+bug = "week_starts_sunday"
+step = "week"
+fails = ["R-022", "R-030", "R-038", "R-039", "R-041", "R-061", "R-071", "R-076", "R-085", "R-090", "R-094"]
+
+[[wrong]]
+bug = "week_change_cancels"
+step = "week"
+fails = ["R-022", "R-071", "R-096"]

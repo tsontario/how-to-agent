@@ -173,14 +173,14 @@ Joining and leaving a waiting list are done for a User as R-015 describes.
 
 - **R-081** Every Booking the service returns includes its `version`.
 - **R-082** A request that changes, cancels, moves or hands over a Booking may carry an `If-Match` header holding a version. If that is not the Booking's version at that moment, the request is refused with `stale`.
-- **R-083** R-082 holds when requests arrive at the same time. If several requests that would each add an entry to a Booking's history are made together, each carrying the Booking's version, exactly one of them succeeds and the others are refused with `stale`.
+- **R-083** R-082 holds when requests arrive at the same time. If several requests that would each add an entry to a Booking's history are made together, each carrying the Booking's version, exactly one of them succeeds. Each of the others is refused, with `stale` unless a reason listed before it in section 4 applies.
 
 ### A Series as a whole
 
 - **R-084** The User a Series belongs to can give it a new title, under the rule in R-004. Every active Booking of the Series whose `start` is later than now gets that title, as if each had been changed on its own, and its other Bookings stay as they are. Anyone else is refused with `forbidden`. A Series has a `title`, which is the one it was created with until it is given a new one, and every Series the service returns includes it.
 - **R-085** The User a Series belongs to can extend it by giving a `count` of further Bookings. A `count` that is not a whole number of at least 1, or that would give the Series more than 30 Bookings, is refused with `invalid_repeat`. Each new Booking comes one day, or seven days, after the place R-029 gave the one before it, whatever has been changed since. The new Bookings have the title the Series was last given, are on the Resource the Series was created on, and belong to the User the Series belongs to. The Series' `count` grows by the number added. Anyone else is refused with `forbidden`.
 - **R-086** An extension is made whole or not at all, as R-030 and R-031 say for creating a Series. On a retired Resource it is refused with `resource_retired`.
-- **R-087** R-030 covers every rule in this Spec that can refuse a new Booking. Each Booking of a Series, when the Series is created or extended, must also pass R-048 to R-051 and R-065.
+- **R-087** R-030 covers every rule in this Spec that can refuse a new Booking. Each Booking of a Series, when the Series is created or extended, must also pass R-048 to R-051 and R-065. For R-051 the Bookings one request creates are taken first to last, and each counts for the ones after it, so a Series that would take its User past the weekly limit is refused with `limit_reached`.
 
 ### Still more ways to read
 

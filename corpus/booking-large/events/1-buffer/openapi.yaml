@@ -14,6 +14,8 @@ paths:
   /resources:
     post:
       operationId: createResource
+      parameters:
+        - $ref: "#/components/parameters/ByUser"
       requestBody:
         required: true
         content:
@@ -58,6 +60,8 @@ paths:
         default: { $ref: "#/components/responses/Refusal" }
     patch:
       operationId: changeResource
+      parameters:
+        - $ref: "#/components/parameters/ByUser"
       requestBody:
         required: true
         content:
@@ -75,6 +79,8 @@ paths:
       - $ref: "#/components/parameters/ResourceId"
     post:
       operationId: retireResource
+      parameters:
+        - $ref: "#/components/parameters/ByUser"
       responses:
         "200":
           description: The Resource, now retired.
@@ -707,6 +713,12 @@ components:
       name: X-User-Id
       in: header
       required: true
+      schema: { type: string }
+    ByUser:
+      name: X-User-Id
+      in: header
+      required: false
+      description: The User the request is made for, if any. A Resource's history names that User (R-089).
       schema: { type: string }
     IdempotencyKey:
       name: Idempotency-Key

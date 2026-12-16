@@ -14,6 +14,8 @@ paths:
   /resources:
     post:
       operationId: createResource
+      parameters:
+        - $ref: "#/components/parameters/ByUser"
       requestBody:
         required: true
         content:
@@ -716,11 +718,17 @@ components:
       in: header
       required: true
       schema: { type: string }
+    ByUser:
+      name: X-User-Id
+      in: header
+      required: false
+      description: The User the request is made for, if any. A Resource's history names that User (R-089).
+      schema: { type: string }
     ManagerId:
       name: X-User-Id
       in: header
       required: false
-      description: Needed when the Resource concerned has managers.
+      description: Needed when the Resource concerned has managers. A Resource's history names that User (R-089).
       schema: { type: string }
     IdempotencyKey:
       name: Idempotency-Key
