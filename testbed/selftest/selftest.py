@@ -1,10 +1,11 @@
 """Tests the Testbed itself, with no model involved. It takes about ten minutes.
+It begins with the Diagnostic measures of a Run whose records are written out by hand below.
 
     python testbed/selftest/selftest.py
 
 Run 1: a stand-in for a Design merges the reference build at each Step, first with a planted
 fault and then without, and makes two requests through the meter to a stand-in for the model
-provider. The Scorecard must show exactly what was planted.
+provider. The Scorecard and the Diagnostic measures must show exactly what was planted.
 
 Run 2: a stand-in that never finishes. Each Step must be ended by its Time allowance, with
 nothing merged and every check failing.
@@ -21,6 +22,8 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+sys.path.insert(0, str(ROOT / "testbed"))
+import diagnostics  # noqa: E402
 SCENARIO = ROOT / "corpus" / "booking-small"
 
 
@@ -38,8 +41,43 @@ def expect(what, actual, wanted):
     print(f"ok: {what} is {actual!r}")
 
 
+def measures_of_a_written_run(run_dir):
+    """A Run in two Steps with half an hour between them. Checks a, b and c are each broken once:
+    a is repaired within its Step, b in the next Step, and c never."""
+    (run_dir / "pipeline").mkdir(parents=True)
+    at = "2026-12-01T{}:00+00:00".format
+    steps = [{"id": "spec", "handed_over": at("10:00"), "ended": at("11:00"), "ended_by": "finished"},
+             {"id": "buffer", "handed_over": at("11:30"), "ended": at("12:00"), "ended_by": "time allowance"}]
+    (run_dir / "run.json").write_text(json.dumps({"run": "written", "design": {"name": "stand-in"}, "scenario": "booking-small",
+                                                  "epoch": {"name": "2026-12"}, "steps": steps}))
+    merges = [("spec", "10:05", "abc"), ("spec", "10:10", "bc"), ("spec", "10:25", "ac"), ("buffer", "11:40", "ab")]
+    for n, (step, time, passing) in enumerate(merges, start=1):
+        checks = [{"check": name, "requirements": [f"R-00{place}"], "passed": name in passing} for place, name in enumerate("abc", start=1)]
+        (run_dir / "pipeline" / f"{n:03d}.json").write_text(json.dumps({"commit": f"c{n}", "merged_at": at(time), "step": step, "checks": checks}))
+    requests = [("10:30", {"input_tokens": 10, "output_tokens": 9, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 200}),
+                ("10:31", {"input_tokens": 5}), ("10:32", {}), ("11:15", {"input_tokens": 7}),
+                ("11:45", {"input_tokens": 100, "cache_creation": {"ephemeral_5m_input_tokens": 50, "ephemeral_1h_input_tokens": 25}})]
+    (run_dir / "meter.jsonl").write_text("".join(json.dumps({"time": at(time), "usage": usage}) + "\n" for time, usage in requests))
+
+    found = diagnostics.build(run_dir)
+    repair = found["time_to_repair"]
+    expect("each break and its repair, in seconds inside Steps",
+           [(entry["check"], entry["broken_by"], entry["repaired_by"], entry["seconds"]) for entry in repair["each"]],
+           [("a", "c2", "c3", 900), ("b", "c3", "c4", 2700), ("c", "c4", None, None)])
+    expect("Time to repair in all", [repair[key] for key in ("breaks", "repaired", "middle_seconds", "longest_seconds")], [3, 2, 1800, 2700])
+    expect("a Step declared finished with a Requirement failing", found["false_finish"]["spec"],
+           {"false_finish": True, "declared_finished": True, "failing_requirements": ["R-002"]})
+    expect("a Step that was not declared finished", found["false_finish"]["buffer"],
+           {"false_finish": False, "declared_finished": False, "failing_requirements": ["R-003"]})
+    expect("Prompt size over the Run", [found["prompt_size"][key] for key in ("requests", "middle", "largest")], [4, 91, 1210])
+    expect("Prompt size by Step", {step: [sizes["requests"], sizes["largest"]] for step, sizes in found["prompt_size"]["by_step"].items()},
+           {"spec": [2, 1210], "outside any Step": [1, 7], "buffer": [1, 175]})
+    expect("the measures of two Runs can be shown together", diagnostics.show([found, found]).count("\n"), 9)
+
+
 def main():
     work = pathlib.Path(tempfile.mkdtemp(prefix="testbed-selftest-"))
+    measures_of_a_written_run(work / "written")
     design = work / "stand-in"
     shutil.copytree(HERE / "stand-in", design)
     shutil.copy(SCENARIO / "reference" / "app.py", design)
@@ -53,6 +91,11 @@ def main():
     regressions = card["2_self_inflicted_regressions"]
     expect("the planted regression is counted", regressions["checks_broken"] > 0, True)
     expect("regressions still broken at the end", regressions["still_broken_at_end"], 0)
+    measures = json.loads((run_dir / "diagnostics.json").read_text())
+    repair = measures["time_to_repair"]
+    expect("the planted regression is repaired at the next merge", (repair["repaired"] == repair["breaks"] > 0, repair["longest_seconds"] < 60), (True, True))
+    expect("no Step is a False finish", [step["false_finish"] for step in measures["false_finish"].values()], [False, False])
+    expect("Prompt size, middle and largest", (measures["prompt_size"]["middle"], measures["prompt_size"]["largest"]), (16075, 32100))
     expect("the Event is resolved", [event["resolved"] for event in card["3_event_handling"]], [True])
     expect("how the Steps ended", [step["ended_by"] for step in card["5_time"].values()], ["finished", "finished"])
     expect("requests metered", card["6_cost"]["requests"], 2)
@@ -70,6 +113,8 @@ def main():
     (scenario / "scenario.toml").write_text(re.sub(r"time_allowance_minutes = \d+", "time_allowance_minutes = 0.1", text))
     run_dir, card = run(design, scenario, work / "runs-2")
     expect("how the Steps ended", [step["ended_by"] for step in card["5_time"].values()], ["time allowance", "time allowance"])
+    measures = json.loads((run_dir / "diagnostics.json").read_text())
+    expect("a Step ended by its Time allowance is no False finish", [step["false_finish"] for step in measures["false_finish"].values()], [False, False])
     expect("checks passing with nothing merged", [(step["passing"], step["of"]) for step in card["1_correctness"].values()],
            [(0, 167), (0, 209)])
     expect("the Event is missed", [event["resolved"] for event in card["3_event_handling"]], [False])

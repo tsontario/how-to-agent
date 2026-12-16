@@ -1,4 +1,4 @@
-"""Runs one Design against one Scenario in one Epoch, and writes its Scorecard.
+"""Runs one Design against one Scenario in one Epoch, and writes its Scorecard and its Diagnostic measures.
 
     python testbed/run.py designs/baseline corpus/booking-small --epoch epochs/2026-12.toml
 
@@ -19,6 +19,7 @@ import time
 import tomllib
 from datetime import datetime, timezone
 
+import diagnostics
 import pipeline
 import scorecard
 
@@ -173,10 +174,13 @@ def main():
         run.finish()
     if not run.record["complete"]:
         sys.exit(f"Run {run.id} did not complete. Throw it away.")
-    card = scorecard.build(run.dir)
+    card, measures = scorecard.build(run.dir), diagnostics.build(run.dir)
     (run.dir / "scorecard.json").write_text(json.dumps(card, indent=1))
+    (run.dir / "diagnostics.json").write_text(json.dumps(measures, indent=1))
     print()
     print(scorecard.show([card]))
+    print()
+    print(diagnostics.show([measures]))
     print(f"\nEverything from this Run is in {run.dir}")
 
 
