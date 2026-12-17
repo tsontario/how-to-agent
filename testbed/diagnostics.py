@@ -74,7 +74,7 @@ def prompt_size(run_dir, run):
 def build(run_dir):
     """Computes the Diagnostic measures of one Run from what the Testbed recorded."""
     run_dir = pathlib.Path(run_dir)
-    run = json.loads((run_dir / "run.json").read_text())
+    run = scorecard.record_of(run_dir)
     merges = [json.loads(path.read_text()) for path in sorted((run_dir / "pipeline").glob("*.json"))]
     return {"run": run["run"], "design": run["design"]["name"], "scenario": run["scenario"], "epoch": run["epoch"]["name"],
             "time_to_repair": time_to_repair(run, merges), "false_finish": false_finish(run, merges),

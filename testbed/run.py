@@ -178,6 +178,13 @@ def main():
         run.finish()
     if not run.record["complete"]:
         sys.exit(f"Run {run.id} did not complete. Throw it away.")
+    if refused := scorecard.held_up(run.dir):
+        run.record["held_up"] = refused
+        run.save()
+        sys.exit(f"\nRun {run.id} was held up from outside: the model provider refused or failed "
+                 + " and ".join(f"{count} request{'s' * (count > 1)} with status {status}" for status, count in sorted(refused.items()))
+                 + ".\nA usage limit answers with status 429. The Run's clock is contaminated, so it is not a result."
+                 + f"\nThrow it away (delete {run.dir}) and start it again when the provider answers.")
     card, measures = scorecard.build(run.dir), diagnostics.build(run.dir)
     (run.dir / "scorecard.json").write_text(json.dumps(card, indent=1))
     (run.dir / "diagnostics.json").write_text(json.dumps(measures, indent=1))

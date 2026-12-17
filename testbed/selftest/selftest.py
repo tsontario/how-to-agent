@@ -27,6 +27,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "testbed"))
 import diagnostics  # noqa: E402
+import scorecard  # noqa: E402
 SCENARIO = ROOT / "corpus" / "booking-small"
 
 
@@ -60,7 +61,7 @@ def measures_of_a_written_run(run_dir):
     steps = [{"id": "spec", "handed_over": at("10:00"), "ended": at("11:00"), "ended_by": "finished"},
              {"id": "buffer", "handed_over": at("11:30"), "ended": at("12:00"), "ended_by": "time allowance"}]
     (run_dir / "run.json").write_text(json.dumps({"run": "written", "design": {"name": "stand-in"}, "scenario": "booking-small",
-                                                  "epoch": {"name": "2026-12"}, "steps": steps}))
+                                                  "epoch": {"name": "2026-12"}, "steps": steps, "complete": True}))
     merges = [("spec", "10:05", "abc"), ("spec", "10:10", "bc"), ("spec", "10:25", "ac"), ("buffer", "11:40", "ab")]
     for n, (step, time, passing) in enumerate(merges, start=1):
         checks = [{"check": name, "requirements": [f"R-00{place}"], "passed": name in passing} for place, name in enumerate("abc", start=1)]
@@ -68,7 +69,9 @@ def measures_of_a_written_run(run_dir):
     requests = [("10:30", {"input_tokens": 10, "output_tokens": 9, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 200}),
                 ("10:31", {"input_tokens": 5}), ("10:32", {}), ("11:15", {"input_tokens": 7}),
                 ("11:45", {"input_tokens": 100, "cache_creation": {"ephemeral_5m_input_tokens": 50, "ephemeral_1h_input_tokens": 25}})]
-    (run_dir / "meter.jsonl").write_text("".join(json.dumps({"time": at(time), "usage": usage}) + "\n" for time, usage in requests))
+    statuses = [200, 200, 429, 400, 529]   # Among them a limit, a request the provider found wrong, and the provider failing.
+    (run_dir / "meter.jsonl").write_text("".join(json.dumps({"time": at(time), "status": status, "usage": usage}) + "\n"
+                                                 for (time, usage), status in zip(requests, statuses)))
 
     found = diagnostics.build(run_dir)
     repair = found["time_to_repair"]
@@ -84,6 +87,15 @@ def measures_of_a_written_run(run_dir):
     expect("Prompt size by Step", {step: [sizes["requests"], sizes["largest"]] for step, sizes in found["prompt_size"]["by_step"].items()},
            {"spec": [2, 1210], "outside any Step": [1, 7], "buffer": [1, 175]})
     expect("the measures of two Runs can be shown together", diagnostics.show([found, found]).count("\n"), 9)
+
+    expect("requests the provider refused or failed, by status", scorecard.held_up(run_dir), {"429": 1, "529": 1})
+    record = json.loads((run_dir / "run.json").read_text())
+    (run_dir / "run.json").write_text(json.dumps({**record, "held_up": scorecard.held_up(run_dir)}))
+    try:
+        refusal = diagnostics.build(run_dir)
+    except SystemExit as stopped:
+        refusal = str(stopped)
+    expect("a Run that was held up is not a result", refusal, "written was held up from outside, so it is not a result. Throw it away.")
 
 
 def main():

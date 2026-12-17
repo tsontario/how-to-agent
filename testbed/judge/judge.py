@@ -109,7 +109,8 @@ def claude_code(judge, harness, the_rubric):
         sys.exit("Set CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY, as for a Run. The Judge is a model.")
     image = f"how-to-agent-judge:{harness}"
     if subprocess.run(["docker", "image", "inspect", image], capture_output=True).returncode:
-        subprocess.run(["docker", "build", "-q", "-t", image, "--build-arg", f"CLAUDE_CODE_VERSION={harness}", str(HERE)], check=True)
+        subprocess.run(["docker", "build", "-q", "-t", image, "--build-arg", f"CLAUDE_CODE_VERSION={harness}", str(HERE)],
+                       check=True, stdout=subprocess.DEVNULL)
     return ["docker", "run", "--rm", "-i", "-e", "CLAUDE_CODE_OAUTH_TOKEN", "-e", "ANTHROPIC_API_KEY", image,
             "claude", "--print", "--model", judge["model"], "--effort", judge["effort"], "--tools", "",
             "--system-prompt", the_rubric["instructions"], "--json-schema", json.dumps(answer_shape(the_rubric["parts"])),
@@ -135,7 +136,7 @@ def read(command, asked, number, ids):
 
 def judge(run_dir, reader=None):
     run_dir = pathlib.Path(run_dir).resolve()
-    run = json.loads((run_dir / "run.json").read_text())
+    run = scorecard.record_of(run_dir)
     setup, harness = run["epoch"].get("judge"), run["epoch"]["harness"]["claude_code"]
     if not setup:
         sys.exit(f"The Epoch of {run_dir.name} names no Judge, so it cannot be judged.")
@@ -181,6 +182,8 @@ if __name__ == "__main__":
     parser.add_argument("runs", nargs="+", help="the directories of the Runs to judge")
     parser.add_argument("--reader", help="a command that answers each Reading in place of the model, for testing")
     args = parser.parse_args()
+    for path in args.runs:   # Before any Reading is paid for.
+        scorecard.record_of(path)
     for card in [judge(path, args.reader) for path in args.runs]:
         print()
         print(scorecard.show([card]))

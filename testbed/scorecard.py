@@ -16,6 +16,25 @@ from datetime import datetime
 WRITE_UP = "DESIGN.md"
 
 
+def held_up(run_dir):
+    """How often the model provider refused or failed a request of this Run, by status. Bad sign-in, a limit and
+    the provider's own failures count. A request the provider found wrong does not: that is the Design's doing."""
+    meter, found = pathlib.Path(run_dir) / "meter.jsonl", {}
+    for line in meter.read_text().splitlines() if meter.exists() else []:
+        status = json.loads(line).get("status") or 0
+        if status in (401, 403, 429) or status >= 500:
+            found[str(status)] = found.get(str(status), 0) + 1
+    return found
+
+
+def record_of(run_dir):
+    """A Run's own record. Ends everything if the Run is not a result (docs/adr/0003)."""
+    run = json.loads((pathlib.Path(run_dir) / "run.json").read_text())
+    if not run["complete"] or run.get("held_up"):
+        sys.exit(f"{run['run']} {'was held up from outside' if run.get('held_up') else 'did not complete'}, so it is not a result. Throw it away.")
+    return run
+
+
 def complexity(design_dir, design):
     """Line 8, counted from the Design's own files."""
     design_dir = pathlib.Path(design_dir)
@@ -96,7 +115,7 @@ def judged(run_dir):
 def build(run_dir):
     """Computes the Scorecard of one Run from what the Testbed recorded."""
     run_dir = pathlib.Path(run_dir)
-    run = json.loads((run_dir / "run.json").read_text())
+    run = record_of(run_dir)
     merges = [json.loads(path.read_text()) for path in sorted((run_dir / "pipeline").glob("*.json"))]
     last = {merge["step"]: merge for merge in merges}
 
