@@ -13,6 +13,7 @@ Run these from the top of the repository.
 | Run a Design | `python testbed/run.py designs/baseline corpus/booking-small --epoch epochs/2026-12.toml` |
 | Judge finished Runs, which fills in line 4 of their Scorecards | `python testbed/judge/judge.py runs/<run id> ...` |
 | Show one Run's Scorecard, or the profile across several | `python testbed/scorecard.py runs/<run id> ...` |
+| Show one Run's Diagnostic measures, or their spread across several | `python testbed/diagnostics.py runs/<run id> ...` |
 
 A Design's model requests, and the Judge's, use the credential in the environment of the shell that starts them. Set one of:
 
@@ -77,11 +78,21 @@ A rung of a Ladder can name the rung below it under `checks_from`. That rung's c
 | `meter.jsonl` | One line per model request, with the usage the provider reported. |
 | `trace/`, `handle-*.log` | The Trace: what the Design wrote, and what its handler printed. |
 | `repo.bundle` | The repository as the Run left it. `git clone repo.bundle` opens it. |
+| `diagnostics.json` | The Diagnostic measures. |
 
 Two rules for whoever starts Runs. A Run that was paused or interrupted is thrown away ([ADR 0003](../docs/adr/0003-scripted-events-in-a-growing-corpus.md)). If a person steps in during a Run, set `"rescued": true` in its `run.json`, because that Run is not a clean result ([ADR 0006](../docs/adr/0006-results-are-a-profile-across-three-runs.md)).
+
+## Diagnostic measures
+
+Every Run also writes its Diagnostic measures, which help explain a result and are never part of the Scorecard. [`CONTEXT.md`](../CONTEXT.md) defines them. This is how each is taken:
+
+- **Time to repair**: a merge breaks a check that passed for the merge before it and fails for this one, which is how line 2 of the Scorecard counts. The time runs until the next merge for which the check passes. Only time inside Steps is counted, because a Design is not at work between them.
+- **False finish**: a Step that `/design/handle` returned from while a Requirement still failed at its end.
+- **Prompt size**: for each request the meter recorded, the input tokens the provider reported, with those read from its cache and written to it.
 
 ## Not built yet
 
 - Silent Events and the surfaces a Design would watch them on. The pipeline runs between Steps for now and has to run during them before a Silent Event can end a Step.
 - Answering a Design's Checkpoints from a script.
 - Anything that forces model requests through the meter. A Design's container has open network access, so this rests on the Design following the contract.
+- Rejected merges, the fourth Diagnostic measure. The repository keeps no record of a merge it refuses.
