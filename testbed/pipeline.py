@@ -19,6 +19,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 import tomllib
 
@@ -40,9 +41,18 @@ sys.exit(1)
 """ % HEALTH_SECONDS
 
 
+def failed(command, result):
+    """Ends everything, showing what a command that had to succeed said instead."""
+    said = result.stdout.decode(errors="replace").strip() if result.stdout else None
+    sys.exit(f"\n`{' '.join(map(str, command))}` failed." + (f" It said:\n\n{said}" if said else " What it said is above."))
+
+
 def docker(*args, check=True, timeout=None, stdin=None):
-    return subprocess.run(["docker", *map(str, args)], check=check, timeout=timeout, input=stdin,
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    command = ["docker", *args]
+    result = subprocess.run([*map(str, command)], timeout=timeout, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if check and result.returncode:
+        failed(command, result)
+    return result
 
 
 def checks_image():
