@@ -3,7 +3,8 @@
     python testbed/scorecard.py runs/<run id> [runs/<run id> ...]
 
 With several Runs of one Design on one Scenario it shows the middle value and range of each line.
-Everything is measured by the Testbed from outside the Design. Line 4, judged quality, is not built yet.
+Everything is measured by the Testbed from outside the Design. Line 4, Judged quality, comes from the Judge
+(testbed/judge/judge.py) and shows as not judged yet until the Run has been judged.
 """
 
 import json
@@ -73,6 +74,15 @@ def cost(run_dir, run):
     return total
 
 
+def judged(run_dir):
+    """Line 4: what the Judge found, once the Run has been judged."""
+    path = pathlib.Path(run_dir) / "judgement.json"
+    if not path.exists():
+        return None
+    judgement = json.loads(path.read_text())
+    return {key: judgement[key] for key in ("rubric", "judge", "parts", "not_carried_out", "untested")}
+
+
 def build(run_dir):
     """Computes the Scorecard of one Run from what the Testbed recorded."""
     run_dir = pathlib.Path(run_dir)
@@ -112,7 +122,7 @@ def build(run_dir):
         "2_self_inflicted_regressions": {"checks_broken": len(ever_broken), "still_broken_at_end": len(ever_broken & failing_at_end),
                                          "by_merge": broken},
         "3_event_handling": events,
-        "4_judged_quality": None,
+        "4_judged_quality": judged(run_dir),
         "5_time": {step["id"]: {"seconds": step["seconds"], "ended_by": step["ended_by"]} for step in run["steps"]},
         "6_cost": cost(run_dir, run),
         "7_human_involvement": {"checkpoints": len(checkpoints), "minutes": 0, "rescued": run["rescued"]},
@@ -142,7 +152,11 @@ def show(cards):
         row(f"3 Event {event['event']} resolved", [card["3_event_handling"][number]["resolved"] for card in cards])
         row(f"3 Event {event['event']} checks passing",
             [round(100 * card["3_event_handling"][number]["passing"] / max(card["3_event_handling"][number]["of"], 1), 1) for card in cards], "%")
-    rows.append(("4 Judged quality", "not built yet", ""))
+    if all(card["4_judged_quality"] for card in cards):
+        for part in first["4_judged_quality"]["parts"]:
+            row(f"4 Judged, 0 to 3: {part}", [card["4_judged_quality"]["parts"][part] for card in cards])
+    else:
+        rows.append(("4 Judged quality", "not judged yet", ""))
     for step in first["5_time"]:
         row(f"5 Time for {step}, minutes", [round(card["5_time"][step]["seconds"] / 60, 1) for card in cards])
         row(f"5 ... {step} ended by its Time allowance", [card["5_time"][step]["ended_by"] == "time allowance" for card in cards])
@@ -166,4 +180,6 @@ if __name__ == "__main__":
     found = [build(path) for path in sys.argv[1:]]
     if len({(card["design"], card["scenario"], card["epoch"]) for card in found}) > 1:
         sys.exit("These Runs are not of one Design on one Scenario in one Epoch, so they cannot be put together.")
+    if len({(card["4_judged_quality"] or {}).get("rubric") for card in found}) > 1:
+        sys.exit("These Runs were not all judged under one Rubric, so they cannot be put together. Judge them again with testbed/judge/judge.py.")
     print(show(found))
