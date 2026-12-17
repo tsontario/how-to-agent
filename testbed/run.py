@@ -54,8 +54,11 @@ class Run:
         self.checks = pipeline.checks_of(self.scenario_dir)
 
     def compose(self, *args, check=True, timeout=None, stdout=subprocess.PIPE):
-        return subprocess.run(["docker", "compose", "--progress", "quiet", "-p", self.project, *self.files, *args], env=self.env, check=check,
-                              timeout=timeout, stdout=stdout, stderr=subprocess.STDOUT if stdout is subprocess.PIPE else None)
+        result = subprocess.run(["docker", "compose", "--progress", "quiet", "-p", self.project, *self.files, *args], env=self.env,
+                                timeout=timeout, stdout=stdout, stderr=subprocess.STDOUT if stdout is subprocess.PIPE else None)
+        if check and result.returncode:
+            pipeline.failed(["docker", "compose", *args], result)
+        return result
 
     def save(self):
         (self.dir / "run.json").write_text(json.dumps(self.record, indent=1))

@@ -31,9 +31,11 @@ SCENARIO = ROOT / "corpus" / "booking-small"
 
 
 def run(design, scenario, runs):
-    subprocess.run([sys.executable, ROOT / "testbed" / "run.py", design, scenario, "--epoch", ROOT / "epochs" / "2026-12.toml",
-                    "--runs", runs, "--also", HERE / "compose.fake-api.yaml"],
-                   env={**os.environ, "METER_UPSTREAM": "http://fake-api:9000"}, check=True)
+    done = subprocess.run([sys.executable, ROOT / "testbed" / "run.py", design, scenario, "--epoch", ROOT / "epochs" / "2026-12.toml",
+                           "--runs", runs, "--also", HERE / "compose.fake-api.yaml"],
+                          env={**os.environ, "METER_UPSTREAM": "http://fake-api:9000"})
+    if done.returncode:
+        sys.exit("SELF-TEST FAILED: the Run did not complete. What stopped it is shown above.")
     (run_dir,) = runs.iterdir()
     return run_dir, json.loads((run_dir / "scorecard.json").read_text())
 
