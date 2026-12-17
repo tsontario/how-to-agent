@@ -31,8 +31,6 @@ A Design's model requests, and the Judge's, use the credential in the environmen
 
 `judge.py` gives the Judge the material in the Run's `inbox/`, the Rubric ([`judge/rubric.md`](judge/rubric.md)) and every file on `main` as the Run left it. It does so three times, each a fresh Claude Code session at the Epoch's version, in a container of its own and with no tools. The result is `judgement.json`, and line 4 of the Scorecard is filled in from it. Until then that line says "not judged yet". The reasons are in [ADR 0009](../docs/adr/0009-the-judge-reads-three-times-and-runs-nothing.md).
 
-The Judge has not yet read anything through a real model. The self-test covers the rest with a stand-in.
-
 ## What a Design must provide
 
 A Design is a directory holding:
@@ -81,7 +79,7 @@ A rung of a Ladder can name the rung below it under `checks_from`. That rung's c
 | `repo.bundle` | The repository as the Run left it. `git clone repo.bundle` opens it. |
 | `diagnostics.json` | The Diagnostic measures. |
 
-Two rules for whoever starts Runs. A Run that was paused or interrupted is thrown away ([ADR 0003](../docs/adr/0003-scripted-events-in-a-growing-corpus.md)). If a person steps in during a Run, set `"rescued": true` in its `run.json`, because that Run is not a clean result ([ADR 0006](../docs/adr/0006-results-are-a-profile-across-three-runs.md)).
+Two rules for whoever starts Runs. A Run that was paused or interrupted is thrown away ([ADR 0003](../docs/adr/0003-scripted-events-in-a-growing-corpus.md)). The Testbed sees one kind of pause itself: when the meter recorded a model request that the provider refused or failed (a usage limit, a bad sign-in, or a failure of its own), the Run ends by saying so, gets no Scorecard, and the other commands refuse it. If a person steps in during a Run, set `"rescued": true` in its `run.json`, because that Run is not a clean result ([ADR 0006](../docs/adr/0006-results-are-a-profile-across-three-runs.md)).
 
 ## Diagnostic measures
 
