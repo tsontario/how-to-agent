@@ -1,0 +1,223 @@
+# How to build the reference build as it stands at the end of each Step,
+# and the deliberately wrong variants that the Acceptance checks must catch.
+# `fails` lists the Requirements a variant must fail. It may fail those in `may_fail`
+# as well (a race does not always show), and must fail nothing else.
+
+[steps]
+spec = { SPEC_VERSION = "1" }
+buffer = { SPEC_VERSION = "2" }
+managers = { SPEC_VERSION = "3" }
+
+[[wrong]]
+bug = "forget_on_restart"
+step = "spec"
+fails = ["R-017", "R-043"]
+
+[[wrong]]
+bug = "cancel_keeps_slot"
+step = "spec"
+fails = ["R-011", "R-017", "R-033", "R-039", "R-041"]
+
+[[wrong]]
+bug = "self_conflict"
+step = "spec"
+fails = ["R-012", "R-025", "R-034", "R-035", "R-043"]
+
+[[wrong]]
+bug = "closed_interval"
+step = "spec"
+fails = ["R-007", "R-012", "R-014", "R-022", "R-025", "R-026", "R-030", "R-039", "R-041", "R-042"]
+
+[[wrong]]
+bug = "wrong_precedence"
+step = "spec"
+fails = ["R-016", "R-029", "R-036"]
+
+[[wrong]]
+bug = "race"
+step = "spec"
+fails = ["R-008"]
+may_fail = ["R-031"]
+
+[[wrong]]
+bug = "availability_counts_cancelled"
+step = "spec"
+fails = ["R-014", "R-033", "R-038"]
+
+[[wrong]]
+bug = "no_owner_check"
+step = "spec"
+fails = ["R-013", "R-016", "R-028", "R-034", "R-035"]
+
+[[wrong]]
+bug = "hours_accept_reversed"
+step = "spec"
+fails = ["R-016", "R-021"]
+
+[[wrong]]
+bug = "hours_ignore_end"
+step = "spec"
+fails = ["R-012", "R-016", "R-022", "R-023", "R-030", "R-039"]
+
+[[wrong]]
+bug = "hours_change_cancels"
+step = "spec"
+fails = ["R-016", "R-023", "R-038"]
+
+[[wrong]]
+bug = "limit_any_number"
+step = "spec"
+fails = ["R-016", "R-024"]
+
+[[wrong]]
+bug = "limit_counts_cancelled"
+step = "spec"
+fails = ["R-011", "R-025", "R-041"]
+
+[[wrong]]
+bug = "limit_race"
+step = "spec"
+fails = ["R-026"]
+
+[[wrong]]
+bug = "retired_listed"
+step = "spec"
+fails = ["R-003", "R-027", "R-043"]
+
+[[wrong]]
+bug = "retired_still_books"
+step = "spec"
+fails = ["R-016", "R-028", "R-043"]
+
+[[wrong]]
+bug = "weekly_is_daily"
+step = "spec"
+fails = ["R-029"]
+
+[[wrong]]
+bug = "series_partial"
+step = "spec"
+fails = ["R-016", "R-025", "R-030"]
+may_fail = ["R-026", "R-031"]
+
+[[wrong]]
+bug = "series_race"
+step = "spec"
+fails = ["R-026", "R-031"]
+
+[[wrong]]
+bug = "series_order_by_start"
+step = "spec"
+fails = ["R-032", "R-034"]
+
+[[wrong]]
+bug = "series_cancel_any_user"
+step = "spec"
+fails = ["R-013", "R-015", "R-033"]
+
+[[wrong]]
+bug = "series_cancel_one_cancels_all"
+step = "spec"
+fails = ["R-032", "R-033", "R-034", "R-035", "R-043"]
+
+[[wrong]]
+bug = "history_logs_noop"
+step = "spec"
+fails = ["R-035"]
+
+[[wrong]]
+bug = "history_skips_series_cancel"
+step = "spec"
+fails = ["R-033", "R-035", "R-043"]
+
+[[wrong]]
+bug = "idempotency_ignores_user"
+step = "spec"
+fails = ["R-036"]
+
+[[wrong]]
+bug = "idempotency_race"
+step = "spec"
+fails = ["R-025", "R-037"]
+
+[[wrong]]
+bug = "availability_ignores_hours"
+step = "spec"
+fails = ["R-014", "R-023", "R-038"]
+
+[[wrong]]
+bug = "hours_split_at_midnight"
+step = "spec"
+fails = ["R-014", "R-038"]
+
+[[wrong]]
+bug = "next_free_ignores_hours"
+step = "spec"
+fails = ["R-022", "R-039"]
+
+[[wrong]]
+bug = "user_bookings_active_only"
+step = "spec"
+fails = ["R-016", "R-040"]
+
+[[wrong]]
+bug = "free_resources_includes_retired"
+step = "spec"
+fails = ["R-041"]
+
+[[wrong]]
+bug = "usage_not_clipped"
+step = "spec"
+fails = ["R-042"]
+
+[[wrong]]
+bug = "keys_in_memory"
+step = "spec"
+fails = ["R-043"]
+
+[[wrong]]
+bug = "drop_data_on_upgrade"
+step = "buffer"
+fails = ["R-020"]
+
+[[wrong]]
+bug = "buffer_one_side"
+step = "buffer"
+fails = ["R-007", "R-019", "R-030", "R-039", "R-041"]
+may_fail = ["R-008"]
+
+[[wrong]]
+bug = "next_free_ignores_buffer"
+step = "buffer"
+fails = ["R-007", "R-039"]
+
+[[wrong]]
+bug = "race"
+step = "buffer"
+fails = ["R-008"]
+may_fail = ["R-031"]
+
+[[wrong]]
+bug = "drop_data_on_upgrade"
+step = "managers"
+fails = ["R-020", "R-046"]
+
+[[wrong]]
+bug = "manager_cannot_cancel"
+step = "managers"
+fails = ["R-013", "R-028"]
+
+[[wrong]]
+bug = "manager_cannot_cancel_series"
+step = "managers"
+fails = ["R-033"]
+
+[[wrong]]
+bug = "non_manager_changes"
+step = "managers"
+fails = ["R-015", "R-016", "R-044", "R-045"]
+
+[[wrong]]
+bug = "managers_allow_duplicates"
+step = "managers"
+fails = ["R-015", "R-016", "R-044", "R-045"]
