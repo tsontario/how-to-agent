@@ -63,6 +63,7 @@ A Scenario is a directory under `corpus/` holding:
 - The material of each Step: a folder for the Spec and one for each Event.
 - `checks/`: its Acceptance checks. Each names the Requirements it decides, the Step that brought it in and the phase it runs in.
 - `reference/`: a reference build and deliberately wrong variants of it, which `prove_checks.py` uses to prove the checks.
+- `interface.tagged.yaml`, where the interface changes from Step to Step: one source for all of them. `python corpus/interface.py corpus/<scenario>` writes each Step's `openapi.yaml` from it.
 
 A rung of a Ladder can name the rung below it under `checks_from`. That rung's checks then apply to it unchanged and run together with its own.
 
