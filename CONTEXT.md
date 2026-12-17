@@ -140,6 +140,17 @@ _Avoid_: Problem, weakness
 **Failure report**:
 The account, written after a Design's Runs, of each Evidenced failure: how often it appeared, what it cost on the Scorecard, and its cause.
 
+**Incumbent**:
+The Design to beat: the Baseline at first, and after that the latest Design accepted as an improvement.
+_Avoid_: Winner, best Design, candidate
+
+**Stopping rule**:
+The conditions, fixed before any result, under which no more new Designs are tried and the Incumbent is built out.
+_Avoid_: Exit criteria
+
+**Confirmation**:
+The larger set of Runs, taken once the Stopping rule is met, that tests whether the Incumbent's lead over the Baseline is real.
+
 ### Diagnostic measures
 
 **Diagnostic measure**:
